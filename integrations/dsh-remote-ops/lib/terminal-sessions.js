@@ -5,6 +5,7 @@ import { normalizeTerminalEncoding, sessionError, summarizeError } from "./commo
 import { DEFAULT_TERMINAL_COLS, DEFAULT_TERMINAL_ROWS, TERMINAL_COLS_RANGE, TERMINAL_ROWS_RANGE } from "./cli-profile.js";
 import { isWindowsEnvironment } from "./windows-shell.js";
 import { closeSshClient } from "./ssh-connection.js";
+import { MmlSession } from "./mml-session.js";
 
 export function buildSshShellOptions(environment) {
   return {
@@ -105,6 +106,7 @@ export class SshTerminalSession {
     this.channel = channel;
     this.environment = environment;
     this.outputBuffer = new TerminalOutputBuffer();
+    if (environment.commandMode === 'mml') this.mml = new MmlSession(this);
     this.decoder = new TextDecoder(normalizeTerminalEncoding(environment.encoding), { fatal: false });
     this.stderrDecoder = new TextDecoder(normalizeTerminalEncoding(environment.encoding), { fatal: false });
     this.closed = false;
@@ -130,6 +132,7 @@ export class SshTerminalSession {
 
   markClosed() {
     this.closed = true;
+    this.mml?.close();
     this.outputBuffer.notify();
     this.active?.finish("session_exit");
     if (this.closeNotified) return;
@@ -162,12 +165,14 @@ export class SshTerminalSession {
     if (!text) return;
     this.outputBuffer.append(text);
     this.lastActivity = Date.now();
+    this.mml?.feed(text);
   }
 
   get output() { return this.outputBuffer.value; }
 
   startSend(request) {
     if (this.closed) throw this.exitedError();
+    if (this.mml) return this.mml.startSend(request);
     if (this.active) throw sessionError("SEND_ACTIVE", "SSH session already has an active send");
     return new SendOperation(this, request);
   }
@@ -185,6 +190,7 @@ export class SshTerminalSession {
     if (this.closed) throw this.exitedError();
     const value = String(text ?? "");
     if (!value) return { accepted: true, bytes: 0 };
+    this.mml?.rawInput(value);
     this.write(value);
     this.lastActivity = Date.now();
     return { accepted: true, bytes: Buffer.byteLength(value, "utf8") };
@@ -216,6 +222,7 @@ export class SshTerminalSession {
     if (this.closed) return;
     this.closeRequested = true;
     this.closed = true;
+    this.mml?.close();
     this.outputBuffer.notify();
     this.active?.finish("session_exit");
     try { this.channel.end(); } catch { /* noop */ }

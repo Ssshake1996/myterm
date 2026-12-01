@@ -6,7 +6,7 @@ import { SESSION_NAME_PREFIX } from "../constants.js";
 import { newEnvironmentId, normalizeGroupName, ownerId, sessionError, validateEnvironment } from "../common.js";
 import { storeNewPassword, validateKeyPassphrase, validateNewPassword, writeKeyPassphrase } from "../environment-password.js";
 
-const UPDATE_FIELDS = new Set(["name", "host", "username", "group", "port", "privateKeyPath", "passwordRef", "password", "passphrase", "clearPassphrase", "encoding", "cliProfile", "terminal", "transport", "platform", "shell", "readyTimeoutMs", "hostKeySha256", "telnet", "serial"]);
+const UPDATE_FIELDS = new Set(["name", "host", "username", "group", "port", "privateKeyPath", "passwordRef", "password", "passphrase", "clearPassphrase", "encoding", "cliProfile", "terminal", "transport", "commandMode", "mml", "platform", "shell", "readyTimeoutMs", "hostKeySha256", "telnet", "serial"]);
 
 export function sanitizeStoredEnvironment(item) {
   if (!item || typeof item !== "object") return item;
@@ -128,6 +128,7 @@ export const withEnvironments = (Base) => class EnvironmentsLayer extends Base {
     const duplicate = this.allEnvironments().find((item) => item.id !== normalized.id && item.name === normalized.name);
     if (duplicate) throw sessionError("REMOTE_ENV_NAME_EXISTS", `Environment name already exists: ${normalized.name}`);
     const saved = this.normalizeEnvironment({ ...previous, ...normalized, group });
+    if (saved.commandMode === 'cli') { delete saved.commandMode; delete saved.mml; }
     if (!saved.passphraseRef || !saved.privateKeyPath || (saved.transport ?? "ssh") !== "ssh") delete saved.passphraseRef;
     // A supplied profile/size replaces the stored one; an empty (all-default) value clears it; an absent field keeps it.
     for (const [key, normalize] of [["cliProfile", normalizeCliProfile], ["terminal", normalizeTerminalSize]]) {

@@ -88,6 +88,10 @@ export const withQuickCommands = (Base) => class QuickCommandsLayer extends Base
     entry.result = Promise.resolve().then(async () => {
       const receipt = { requestId: body.requestId, commandId: command.id, sessionId: body.session, streamId: body.streamId, completion: "unknown" };
       try {
+        if (record?.environment.commandMode === 'mml') {
+          const sent = await this.send(owner, body.session, { actor: 'manual', text: command.command, streamId: body.streamId });
+          return { ...receipt, status: 'written', completion: sent.completion, mml: sent.mml };
+        }
         await session.writeInput(`${command.command.replace(/\r\n|\n/g, "\r").replace(/\r+$/, "")}\r`);
         return { ...receipt, status: "written" };
       } catch (error) {

@@ -22,7 +22,7 @@ function inputFixture() {
   const sent = [], previews = [];
   const context = {
     h: (_type, props) => props,
-    terminalInputRef: { current: null }, terminalInput: "", terminalReady: true,
+    terminalInputRef: { current: null }, terminalInput: "", terminalReady: true, mmlCommandInput: false,
     composingRef: { current: false }, setInputFocused() {}, setTerminalInput() {},
     queueRawInput: text => sent.push(text), previewInput: text => previews.push(text),
     outputRef: { current: null }, window: { getSelection: () => null },
@@ -195,7 +195,7 @@ function draftFixture(rawRequest = () => ({ status: "written" })) {
       const cleanups = [];
       const useEffect = effect => { const cleanup = effect(); if (typeof cleanup === "function") cleanups.push(cleanup); };
       ${clientSection("const manualDrafts =", "\n      const quickSending")}
-      const activeTerminalFrame = { streamId }, terminalReady = true;
+      const activeTerminalFrame = { streamId }, terminalReady = true, mmlCommandInput = false, mmlDraftKey = streamId;
       const quickSending = { current: false }, rawInputQueue = { current: [] }, rawInputSending = { current: false }, rawInputTimer = { current: null };
       const composingRef = { current: false }, terminalInputRef = { current: null }, pendingSshInputRef = { current: "" };
       const scrollIntentTimer = { current: null }, activeSessionId = activeTerminalId, snapshot = { sessions: [] };

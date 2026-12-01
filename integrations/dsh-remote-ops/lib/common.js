@@ -5,6 +5,8 @@ import { validateCliProfile, validateTerminalSize } from "./cli-profile.js";
 import { WINDOWS_SHELLS } from "./windows-shell.js";
 import { validateSerial } from "./serial-config.js";
 import { validateTelnet } from "./telnet-config.js";
+import { validateMml } from "./mml-config.js";
+import { RE2JS } from 're2js';
 import { keyPassphraseRef } from "./environment-password.js";
 
 export { sessionError, summarizeError } from "./errors.js";
@@ -69,6 +71,7 @@ export function validateEnvironment(value) {
   if (value.transport !== undefined && !["ssh", "telnet", "serial"].includes(value.transport)) errors.push("transport must be ssh, telnet or serial");
   if (value.username !== undefined && typeof value.username !== "string") errors.push("username must be a string");
   errors.push(...validateTelnet(value.telnet));
+  errors.push(...validateMml(value, RE2JS));
   if (telnet && (value.privateKeyPath || value.hostKeySha256 || value.shell && value.shell !== "server-default")) errors.push("Telnet uses the device CLI; SSH keys, fingerprints and Windows shell selection require SSH");
   if (value.platform !== undefined && !["auto", "windows", "posix"].includes(value.platform)) errors.push("platform must be auto, windows or posix");
   if (value.shell !== undefined && !WINDOWS_SHELLS.includes(value.shell)) errors.push("shell must be server-default, cmd, windows-powershell or pwsh");

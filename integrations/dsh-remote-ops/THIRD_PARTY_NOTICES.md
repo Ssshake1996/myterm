@@ -1,5 +1,7 @@
 # Third-party notices
 
+MML response rules use [RE2JS](https://github.com/le0pard/re2js) 2.10.0. The dependency includes its MIT license.
+
 ## Playwright MCP and Model Context Protocol SDK
 
 Browser discovery uses Microsoft Playwright MCP 0.0.83 (Apache-2.0, https://github.com/microsoft/playwright-mcp) and Model Context Protocol TypeScript SDK 1.25.2 (MIT, https://github.com/modelcontextprotocol/typescript-sdk). Their npm dependencies retain the upstream license files. The plugin uses the SDK in-memory transport; no upstream hosted model is configured by this integration.

@@ -12,6 +12,7 @@ function beginCommand(owner, target, args, retained = false) {
   validateCommand(args.command, (args.timeoutSeconds ?? 30) * 1000, args.maxBytes ?? 65536);
   const local = isLocalSessionId(target);
   const record = local ? null : this.getSession(owner, target);
+  if (record?.environment.commandMode === 'mml') throw sessionError('MML_EXEC_UNSUPPORTED', 'Use remote_terminal_send/read on the MML terminal. Independent shell execution is not available in MML mode. Nothing was dispatched.');
   const localSession = local ? this.getLocalSession?.(target) ?? this.localSession : undefined;
   if (localSession?.closing) throw sessionError("REMOTE_SESSION_CLOSING", "This local terminal is closing; no command was dispatched");
   if (record?.environment.transport === "serial") throw sessionError("SERIAL_EXEC_UNSUPPORTED", "Use remote_terminal_send/read/script on the serial console; it has no independent exec channel.");

@@ -33,6 +33,7 @@ export const withSnapshots = (Base) => class SnapshotsLayer extends Base {
 
   connectionSnapshot(record) {
     return { sessionId: record.sessionId, environmentId: record.environment.id, name: record.environment.name,
+      ...(record.environment.commandMode === 'mml' ? { commandMode: 'mml', mml: record.session.mml?.snapshot() ?? { ready: false, reconnectRequired: true } } : {}),
       endpoint: record.environment.transport === "serial" ? {path:record.environment.serial.path, baudRate:record.environment.serial.baudRate ?? 9600} : { host: record.environment.host, port: record.environment.port ?? (record.environment.transport === "telnet" ? 23 : 22), username: record.environment.username },
       kind: record.environment.transport ?? "ssh", status: record.session.status(), ...(record.session.login ? { login: { ...record.session.login } } : {}),
       platform: record.environment.platform ?? "auto", shell: record.environment.shell ?? "server-default", encoding: record.session.environment?.encoding ?? "utf-8", identity: record.session.identity ?? null, detected: record.session.detected ?? null,

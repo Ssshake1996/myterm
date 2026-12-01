@@ -18,6 +18,10 @@
 
 These screenshots show v0.9.2 installed in real DSH 0.2.0-rc.2; the installed package matches the official Release SHA256. A deterministic test provider drives real tools against isolated local SSH, web and API services.
 
+## MML device terminals (v0.21.0)
+
+Choose SSH or Telnet in the terminal environment, then select **MML** as the command mode. Users and Agents share the connection and can inspect raw output, device result codes, paging prompts and late replies. Configure the response template to match the device. [MML configuration and example](integrations/dsh-remote-ops/MML.md)
+
 ## Browser locator preview cleanup (v0.20.1)
 
 Locator checks show a brief outline instead of a blue page tint. Previews expire after 1.5 seconds and clear when the conversation finishes, stops or fails. Human and Agent input stays shared; clearing a preview does not close the page, sign out or reset forms.
@@ -164,14 +168,14 @@ For a 404, first identify whether the failed URL is `/api/dsh-remote-ops/state` 
 
 ## Manual intranet HTTP/HTTPS updates
 
-The current stable release is v0.20.1, fixing persistent browser locator highlights. [Release notes](docs/releases/dsh-remote-ops-v0.20.1.md)
+The current stable release is v0.21.0. It adds MML command mode to SSH and Telnet terminals. [Release notes](docs/releases/dsh-remote-ops-v0.21.0.md)
 
 Open Remote Ops → **设置 → 更新**, save a source, then choose **仅检查版本** (check only) or **检查并更新** (check and install). Choose the default GitHub Release source or an intranet HTTP/HTTPS URL. Clicking a button starts the check; a newer stable version can then be installed. Running and installed versions are shown separately. Compatible updates automatically activate when ongoing work finishes; the view reports the waiting reason and the resulting running version.
 
-Keep `latest.json`, `dsh-remote-ops-v0.20.1.tgz` and `SHA256SUMS-dsh-remote-ops-v0.20.1.txt` in the feed directory. Generate the manifest from the unchanged official release pair:
+Keep `latest.json`, `dsh-remote-ops-v0.21.0.tgz` and `SHA256SUMS-dsh-remote-ops-v0.21.0.txt` in the feed directory. Generate the manifest from the unchanged official release pair:
 
 ```sh
-node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.20.1.tgz
+node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.21.0.tgz
 ```
 
 The installed package also includes `scripts/create-update-manifest.mjs`. An optional second argument chooses an existing parent directory's `latest.json`, allowing version subdirectories. The script verifies checksum and package identity, refuses a lower version, and writes the manifest atomically. Upload the tgz/checksum first and publish the manifest last. Serve the directory over HTTP/HTTPS. GitHub Release provides the tgz and SHA256 checksum file.
@@ -290,13 +294,13 @@ XPath/CSS/role/label/text/placeholder, iframes, popups, optional saved login/flo
 Download the package from the [latest stable release](https://github.com/Ssshake1996/myterm/releases/latest), then run:
 
 ```powershell
-dsh plugin --profile web add .\dsh-remote-ops-v0.20.1.tgz
+dsh plugin --profile web add .\dsh-remote-ops-v0.21.0.tgz
 dsh web
 ```
 
 CLI installation must use the same user, DSH_HOME and profile as the running host. After CLI installation, use the activation-only button if the running version remains old. If the old updater is stuck or hot reload is unsupported, restart once after installation completes. Prefer the plugin update dialog for subsequent upgrades, and verify that both running and installed versions show the target version. A full DSH restart does not restore in-memory tasks or connections.
 
-Click `Remote Ops` at the bottom of the left sidebar to open the native right Sidebar while preserving the main conversation. Tested on DSH `0.2.0-rc.2`; other host versions remain untested. If the entry is missing, check the installation profile, host/plugin versions and whether the old process exited. On narrow screens DSH may present its right Sidebar full screen; collapsing it returns to the original conversation.
+Click `Remote Ops` at the bottom of the left sidebar to open the native right Sidebar while preserving the main conversation. The sidebar entry was verified on DSH `0.2.0-rc.2` and the v0.21.0 MML workspace on DSH `0.2.1-rc.5`. If the entry is missing, check the installation profile, host/plugin versions and whether the old process exited. On narrow screens DSH may present its right Sidebar full screen; collapsing it returns to the original conversation.
 
 Local checks:
 
@@ -337,15 +341,15 @@ the reference in the environment file.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass `
-  -File scripts/release-dsh-remote-ops.ps1 -Version 0.20.1
+  -File scripts/release-dsh-remote-ops.ps1 -Version 0.21.0
 ```
 
 The cross-platform implementation is `scripts/release-dsh-remote-ops.mjs`;
 the PowerShell command delegates to it.
 
 ```sh
-node scripts/release-dsh-remote-ops.mjs 0.20.1
-node scripts/release-dsh-remote-ops.mjs 0.20.1 --dry-run
+node scripts/release-dsh-remote-ops.mjs 0.21.0
+node scripts/release-dsh-remote-ops.mjs 0.21.0 --dry-run
 ```
 
 Before changing git, the script verifies the package, lockfile, runtime and

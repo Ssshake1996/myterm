@@ -2,12 +2,14 @@ import { stripAnsi } from "./ansi.js";
 import { compileAnswers } from "./cli-assist.js";
 import { compileUserPattern } from "./cli-profile.js";
 import { sessionError, summarizeError } from "./common.js";
+import { isLocalSessionId } from "./constants.js";
+import { checkMmlCommand } from "./mml-session.js";
 
 export const MAX_SCRIPT_STEPS = 20;
 export const MAX_SCRIPT_SECONDS = 900;
 const EXPECT_TAIL_CHARS = 2048;
 const STOP_WAIT_REASONS = new Set(["timeout", "cancelled", "wait_stopped", "session_exit"]);
-const STEP_RESULT_FIELDS = ["submittedText", "submit", "output", "waitReason", "sessionStatus", "autoActions", "streamId", "startOffset", "nextOffset", "endOffset", "hasMore", "reset", "truncated", "ansiStripped", "summarized", "omitted"];
+const STEP_RESULT_FIELDS = ["submittedText", "submit", "output", "waitReason", "sessionStatus", "autoActions", "streamId", "startOffset", "nextOffset", "endOffset", "hasMore", "reset", "truncated", "ansiStripped", "summarized", "omitted", "mml"];
 
 function numberField(step, key, index, min, max) {
   if (step[key] === undefined) return undefined;
@@ -43,6 +45,8 @@ export async function runScript(state, owner, args) {
   await state.ready;
   if (typeof args.session !== "string" || !args.session) throw sessionError("REMOTE_SESSION_REQUIRED", "Pass an exact SSH session id or local-cmd as session");
   const steps = compileSteps(args.steps);
+  const mml = isLocalSessionId(args.session) ? undefined : state.getSession(owner, args.session).session.mml;
+  if (mml) for (const step of steps) checkMmlCommand(step, mml.config.terminator);
   const budgetMs = Math.max(1, Math.min(MAX_SCRIPT_SECONDS, Number(args.totalTimeoutSeconds ?? 300) || 300)) * 1000;
   const deadline = Date.now() + budgetMs;
   const results = [];
@@ -59,7 +63,7 @@ export async function runScript(state, owner, args) {
         text: step.text,
         submit: step.submit,
         ...(step.quietMs !== undefined ? { quietMs: step.quietMs } : {}),
-        timeoutSeconds: Math.min(step.timeoutSeconds ?? args.sendOptions?.timeoutSeconds ?? 30, Math.max(1, Math.ceil(remainingMs / 1000))),
+        timeoutSeconds: Math.min(step.timeoutSeconds ?? args.sendOptions?.timeoutSeconds ?? mml?.config.timeoutSeconds ?? 30, Math.max(1, Math.ceil(remainingMs / 1000))),
         answers: step.answers,
         collectRaw: true,
         signal: args.signal,
@@ -74,6 +78,11 @@ export async function runScript(state, owner, args) {
     for (const key of STEP_RESULT_FIELDS) if (sent[key] !== undefined) record[key] = sent[key];
     const seen = stripAnsi(sent.rawOutput ?? sent.output ?? "");
     results.push(record);
+    if (sent.mml && sent.mml.success !== true) {
+      record.ok = false;
+      stopped = { index: step.index, reason: 'mml_' + sent.mml.status };
+      break;
+    }
     if (step.failOn?.test(seen)) {
       record.ok = false;
       stopped = { index: step.index, reason: "fail_pattern", pattern: step.failOn.source };

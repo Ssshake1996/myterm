@@ -94,6 +94,12 @@ export const withSsh = Base => class SshLayer extends Base {
       if (!connected) return { ...result, ok: false };
       client = connected.client; result.identity = connected.identity;
       result.stages.push({ stage: "authentication", ok: true });
+      if (environment.commandMode === 'mml') {
+        const shell = buildSshShellOptions(environment);
+        const pty = await run('shell', () => sshChannel(client, callback => client.shell(shell.window, shell.options, callback), 15000, signal));
+        pty?.on('error', () => {}); pty?.close();
+        return { ...result, commandMode: 'mml', ok: Boolean(pty), capabilities: { terminal: Boolean(pty), exec: false }, message: 'Connection and terminal channel checked; MML command compatibility still requires a device response.' };
+      }
       if (environment.platform !== "posix") {
         try {
           const probe = await executeCommand({ client, ...windowsProbeCommand(), signal, timeoutMs: environment.readyTimeoutMs ?? 15000, maxBytes: 16384 });

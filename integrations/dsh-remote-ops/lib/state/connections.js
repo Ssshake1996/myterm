@@ -75,7 +75,7 @@ export const withConnections = (Base) => class ConnectionsLayer extends Base {
       const shell = buildSshShellOptions(environment);
       const command = interactiveWindowsCommand(environment);
       let detected;
-      if (isWindowsEnvironment(environment)) {
+      if (environment.commandMode !== 'mml' && isWindowsEnvironment(environment)) {
         const probe = await executeCommand({ client, ...windowsProbeCommand(), timeoutMs: environment.readyTimeoutMs ?? 15000, maxBytes: 16384 });
         try { if (probe.exitCode === 0) detected = JSON.parse(probe.stdout.trim()); } catch { /* Report the actual failed probe below. */ }
         if (detected?.platform !== "windows") throw sessionError("WINDOWS_PROBE_FAILED", probe.stderr || probe.stdout || "Windows PowerShell could not identify the target");

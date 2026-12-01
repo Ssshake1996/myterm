@@ -5,6 +5,8 @@ description: Discover, open and reuse visible local CMD, PowerShell and WSL term
 
 # Remote Ops environments
 
+For MML device commands over SSH or Telnet, select `commandMode: "mml"` and load **remote-ops-mml** for response rules, paging and return codes. Apply changes to a new terminal connection.
+
 For RESTful/API environments use **remote-ops-api** and `remote_api_environment_list/save/delete`. API environments require baseUrl, not SSH host/username fields. Their IDs are distinct; sshEnvironmentId links the API configuration to an existing SSH environment without sharing credentials. Use `remote_api_login/request/records` for visible API execution rather than terminal tools.
 
 Use the installed `remote_environment_*` tools for the user's requested configuration changes. If the user explicitly supplies a username/password in the conversation for an environment, pass them directly to create/update; do not redirect them to the GUI. The plugin saves the password through DSH credentials and stores only its reference in the environment. GUI entry remains an option. Saved environments are shared within this DSH home. Remote terminal connections belong to conversations.

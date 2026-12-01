@@ -92,6 +92,12 @@ window.__ModuleLoader__.load({
 
 
       .dsh-remote-ops__quickDock{min-height:0;max-height:none;overflow:hidden;background:var(--dsw-alias-bg-base,#fff)}
+      .dsh-remote-ops__mmlInput{display:flex;align-items:center;gap:8px;flex:none;margin:0;padding:6px 10px;border-top:1px solid var(--dsw-alias-border-l2,#d8dce5);background:var(--dsw-alias-bg-base,#fff)}
+      .dsh-remote-ops__mmlInput textarea{box-sizing:border-box;flex:1;min-width:0;min-height:32px;max-height:120px;resize:vertical;padding:5px 8px;font-family:Consolas,monospace;line-height:20px}
+      .dsh-remote-ops__mmlInput button{flex:none;min-height:32px;padding:4px 12px}
+      .dsh-remote-ops__mmlStatus{flex:none;padding:3px 10px 6px;font-size:12px;color:var(--dsw-alias-label-secondary,#526074)}
+      .dsh-remote-ops__mmlStatus[data-status=succeeded]{color:var(--dsw-alias-state-success-primary,#267c50)}
+      .dsh-remote-ops__mmlStatus[data-status=failed]{color:var(--dsw-alias-state-error-primary,#a23435);font-weight:600}
       .dsh-remote-ops__quickResize{height:12px;border-top:1px solid var(--dsw-alias-border-l2,#d8dce5);outline-offset:-2px}
       .dsh-remote-ops__quickHead{flex-wrap:nowrap;padding:3px 8px;border:0;min-height:36px;box-sizing:border-box}
       .dsh-remote-ops__quickIdentity{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden}
@@ -508,7 +514,7 @@ window.__ModuleLoader__.load({
     const refreshNotices = createRefreshNoticeGate((() => { try { return sessionStorage; } catch { return undefined; } })());
     const updateRecovery = createUpdateRecovery((() => { try { return sessionStorage; } catch { return undefined; } })());
     const requestErrorDetails = message => h(React.Fragment, null, h("strong", null, message.split("\n")[0]), h("details", null, h("summary", null, "错误详情"), h("div", { style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, message.split("\n").slice(1).join("\n") || message)));
-    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.20.1", update: { currentVersion: "0.20.1", latestVersion: "0.20.1", updateAvailable: false } };
+    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.21.0", update: { currentVersion: "0.21.0", latestVersion: "0.21.0", updateAvailable: false } };
     const terminalScreenModel = (value, rows = 40, columns = 160, options = {}) => {
       const source = String(value ?? "");
       let rendition = {};
@@ -814,6 +820,100 @@ window.__ModuleLoader__.load({
       return parts;
     };
     const parseSshCommand = (value) => { const text = String(value ?? "").trim(); if (!/^ssh(?:\s|$)/i.test(text)) return undefined; const tokens = text.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g)?.slice(1).map((item) => item.replace(/^("|')|("|')$/g, "")) ?? []; let hostToken = ""; let username = ""; let port = 22; let privateKeyPath = ""; const takesValue = new Set(["-p", "-i", "-l", "-F", "-J", "-o", "-b", "-D", "-L", "-R", "-W", "-S", "-B", "-c", "-m", "-w"]); for (let index = 0; index < tokens.length; index += 1) { const token = tokens[index]; if (token === "--") { hostToken = tokens[index + 1] ?? ""; break; } if (token === "-p") { port = Number(tokens[++index]); continue; } if (token.startsWith("-p") && token.length > 2) { port = Number(token.slice(2)); continue; } if (token === "-i") { privateKeyPath = tokens[++index] ?? ""; continue; } if (token.startsWith("-i") && token.length > 2) { privateKeyPath = token.slice(2); continue; } if (token === "-l") { username = tokens[++index] ?? ""; continue; } if (token.startsWith("-l") && token.length > 2) { username = token.slice(2); continue; } if (token.startsWith("-")) { if (takesValue.has(token)) index += 1; continue; } if (!hostToken) hostToken = token; } if (!hostToken) return { error: "SSH 命令缺少主机地址，请使用 ssh [user@]host。" }; const at = hostToken.lastIndexOf("@"); if (at >= 0) { username = hostToken.slice(0, at) || username; hostToken = hostToken.slice(at + 1); } const host = hostToken.replace(/^\[|\]$/g, ""); if (!host || !Number.isInteger(port) || port < 1 || port > 65535) return { error: "SSH 命令中的主机或端口无效。" }; return { host, username, port, privateKeyPath }; };
+
+    // BEGIN generated MML client
+    // This is a response-format template, not a claim of vendor compatibility.
+    const MML_DEFAULTS = Object.freeze({
+      template: 'retcode-end',
+      endPrompt: '',
+      endPattern: '^\\s*---\\s*END\\s*$',
+      codePattern: '^\\s*RETCODE\\s*=\\s*([^\\s,;]+)',
+      successCodes: ['0'],
+      notificationPattern: '',
+      pagerPattern: '',
+      terminator: ';',
+      lineEnding: 'cr',
+      timeoutSeconds: 30,
+    });
+
+    function mmlConfig(value = {}) { return { ...MML_DEFAULTS, ...value }; }
+
+    const compileMmlPattern = (engine, source) => engine.compile(source, engine.CASE_INSENSITIVE);
+
+    function validateMml(environment, engine) {
+      const errors = [], value = environment.mml;
+      if (environment.commandMode !== undefined && !['cli', 'mml'].includes(environment.commandMode)) errors.push('commandMode must be cli or mml');
+      if (environment.commandMode === 'mml' && !['ssh', 'telnet'].includes(environment.transport ?? 'ssh')) errors.push('MML command mode requires SSH or Telnet');
+      if (environment.commandMode === 'mml' && environment.shell && environment.shell !== 'server-default') errors.push('MML uses the device CLI and requires shell=server-default');
+      if (value === undefined) return errors;
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return [...errors, 'mml must be an object'];
+      for (const key of Object.keys(value)) if (!Object.hasOwn(MML_DEFAULTS, key)) errors.push(`mml.${key} is not supported`);
+      const config = mmlConfig(value);
+      if (!['retcode-end', 'custom'].includes(config.template)) errors.push('mml.template must be retcode-end or custom');
+      if (typeof config.endPrompt !== 'string' || config.endPrompt.length > 128 || /[\r\n]/.test(config.endPrompt) || (config.endPrompt && !config.endPrompt.trim())) errors.push('mml.endPrompt must be a single literal device prompt of up to 128 characters, or empty');
+      for (const key of ['endPattern', 'codePattern', 'notificationPattern', 'pagerPattern']) {
+        const pattern = config[key];
+        if (typeof pattern !== 'string' || pattern.length > 256 || (key === 'endPattern' && !pattern)) errors.push(`mml.${key} must be a pattern of 1-256 characters (only endPattern is mandatory)`);
+        else if (pattern && engine) {
+          try {
+            const compiled = compileMmlPattern(engine, pattern);
+            if (compiled.test('')) errors.push('mml.' + key + ' must not match empty output');
+            if (key === 'codePattern' && !compiled.groupCount()) errors.push('mml.codePattern requires a capture group for the device return code');
+          } catch { errors.push('mml.' + key + ' must be a valid RE2 expression'); }
+        }
+      }
+      if (!Array.isArray(config.successCodes) || config.successCodes.length < 1 || config.successCodes.length > 16 || config.successCodes.some(code => typeof code !== 'string' || !code || code.length > 64)) errors.push('mml.successCodes must contain 1-16 non-empty strings of up to 64 characters');
+      if (typeof config.terminator !== 'string' || config.terminator.length > 8 || /[\x00-\x20\x7f]/.test(config.terminator)) errors.push('mml.terminator must be empty or up to 8 non-whitespace printable characters');
+      if (!['cr', 'lf', 'crlf'].includes(config.lineEnding)) errors.push('mml.lineEnding must be cr, lf or crlf');
+      if (!Number.isInteger(config.timeoutSeconds) || config.timeoutSeconds < 1 || config.timeoutSeconds > 300) errors.push('mml.timeoutSeconds must be an integer 1-300');
+      return errors;
+    }
+
+
+    // Embedded by sync-api-client.mjs alongside mml-config.js to share defaults/validation.
+    function mmlFormValues(environment) {
+      return { commandMode: environment?.commandMode ?? 'cli', mml: mmlConfig(environment?.mml) };
+    }
+
+    function mmlFormSettings(form) {
+      if (form.transport === 'serial' || form.commandMode !== 'mml') return { commandMode: 'cli', mml: {} };
+      const value = { commandMode: 'mml', mml: form.mml, transport: form.transport, shell: 'server-default' };
+      const errors = validateMml(value);
+      return errors.length ? { error: errors.join('; ') } : { commandMode: 'mml', mml: { ...form.mml }, shell: 'server-default', platform: 'auto' };
+    }
+
+    function createMmlFields(React) {
+      const h = React.createElement;
+      return function MmlFields({ form, change }) {
+        if (form.transport === 'serial') return null;
+        const config = mmlConfig(form.mml), set = (key, value) => change('mml', { ...config, template: 'custom', [key]: value });
+        return h(React.Fragment, null,
+          h('label', null, '命令模式', h('select', { 'aria-label': '命令模式', value: form.commandMode, onChange: event => change('commandMode', event.target.value) },
+            h('option', { value: 'cli' }, '通用 CLI'), h('option', { value: 'mml' }, 'MML'))),
+          form.commandMode === 'mml' ? h(React.Fragment, null,
+            h('label', null, '响应模板', h('select', { 'aria-label': 'MML 响应模板', value: config.template, onChange: event => change('mml', event.target.value === 'retcode-end' ? mmlConfig() : { ...config, template: 'custom' }) }, h('option', { value: 'retcode-end' }, 'RETCODE / --- END'), h('option', { value: 'custom' }, '自定义'))),
+            h('p', { className: 'dsh-remote-ops__formNote' }, '选择与设备回显匹配的模板，或按设备手册填写结束标记和返回码。'),
+            h('details', { className: 'dsh-remote-ops__formAdvanced', open: config.template === 'custom' ? true : undefined },
+              h('summary', null, 'MML 响应规则'), h('div', { className: 'dsh-remote-ops__formAdvancedBody' },
+                [['endPattern', '响应结束正则'], ['codePattern', '返回码正则（捕获组 1）'], ['notificationPattern', '通知行正则（可选）'], ['pagerPattern', '分页提示正则（可选）'], ['terminator', '命令结束符']].map(([key, label]) => h('label', { key }, label, h('input', { 'aria-label': 'MML ' + label, value: config[key], maxLength: key === 'terminator' ? 8 : 256, onChange: event => set(key, event.target.value) }))),
+                h('label', null, '成功返回码（逗号分隔）', h('input', { 'aria-label': 'MML 成功返回码', value: config.successCodes.join(','), onChange: event => set('successCodes', event.target.value.split(',').map(s => s.trim())) })),
+                h('label', null, '结束提示符（可选）', h('input', { value: config.endPrompt, maxLength: 128, placeholder: '设备返回的独立提示符，例如 NE>', onChange: event => set('endPrompt', event.target.value) })),
+                h('label', null, '响应超时（秒）', h('input', { 'aria-label': 'MML 响应超时', type: 'number', min: 1, max: 300, value: config.timeoutSeconds, onChange: event => set('timeoutSeconds', Number(event.target.value)) })),
+                form.transport === 'ssh' ? h('label', null, '回车换行', h('select', { 'aria-label': 'MML 回车换行', value: config.lineEnding, onChange: event => set('lineEnding', event.target.value) }, ['cr', 'lf', 'crlf'].map(value => h('option', { key: value, value }, value.toUpperCase())))) : null,
+                h('p', { className: 'dsh-remote-ops__formNote' }, '结束、返回码和通知规则按完整回显行匹配。命令结束符需自行输入，插件保留原文。')))) : null);
+      };
+    }
+
+    function mmlStatusText(snapshot) {
+      if (snapshot?.reconnectRequired) return 'MML · 请新建连接以接收命令回执';
+      const job = snapshot?.command;
+      if (!job && snapshot?.ready === false) return 'MML · 等待设备就绪';
+      const label = { queued: '等待发送', running: '正在执行', waiting_input: '等待分页输入', unconfirmed: '结果未确认', succeeded: '执行成功', failed: '执行失败', completed_unknown: '响应结束 · 业务结果未知', not_sent: '未发送' }[job?.status] ?? '就绪';
+      return `MML · ${label}${job?.code !== null && job?.code !== undefined ? ' · 返回码 ' + job.code : ''}${snapshot?.queued ? ' · 排队 ' + snapshot.queued : ''}${job?.late ? ' · 迟到响应' : ''}`;
+    }
+
+    const MmlFields = createMmlFields(React);
+    // END generated MML client
 
     const environmentProfileValues = (environment) => ({
       autoQuitMore: environment?.cliProfile?.autoQuitMore === true,
@@ -2414,6 +2514,31 @@ window.__ModuleLoader__.load({
       const tabBadges = workspaceBadges(activity, browserUpload, terminalUnread, seenFailures);
       if(activity.desktops?.some(s=>s.status==="busy"))tabBadges.desktop={tone:"active",label:"操作中",description:"Windows 桌面正在执行操作"};
       const terminalReady = terminalInputEnabled(snapshot) && !activeSession?.disconnected && activeSession?.status?.kind !== "exited" && activeTerminalFrame?.status?.kind !== "exited" && Boolean(activeTerminalFrame?.streamId) && outputConnection === "connected" && reviewStream !== activeFrameKey;
+      const activeMml = activeTerminalFrame?.mml ?? activeSession?.mml;
+      const mmlCommandInput = Boolean(activeMml && (!activeSession?.login || activeSession.login.state === 'ready') && activeMml.command?.status !== 'waiting_input');
+      const mmlCanSend = terminalReady && activeMml?.ready && activeMml.synchronized;
+      const mmlDrafts = useRef(new Map());
+      const [, redrawMmlDraft] = useState(0);
+      const mmlDraftKey = activeFrameKey + ':' + (activeTerminalFrame?.streamId ?? '');
+      const mmlDraft = mmlDrafts.current.get(mmlDraftKey) ?? '';
+      const changeMmlDraft = (value, key = mmlDraftKey) => {
+        if (value) mmlDrafts.current.set(key, value); else mmlDrafts.current.delete(key);
+        redrawMmlDraft(previous => previous + 1);
+      };
+      const submitMml = async event => {
+        event.preventDefault();
+        if (!mmlCanSend || !mmlDrafts.current.get(mmlDraftKey)?.trim()) return;
+        const target = activeTerminalId, owner = sessionId, text = mmlDraft, streamId = activeTerminalFrame?.streamId;
+        changeMmlDraft('');
+        try {
+          await request('/api/dsh-remote-ops/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', session: target, sessionId: owner, streamId, text }) });
+        } catch (cause) {
+          if (viewOwner.current === owner) {
+            if (!mmlDrafts.current.has(mmlDraftKey)) changeMmlDraft(text, mmlDraftKey);
+            setError(cause.message);
+          }
+        }
+      };
       const frameRows = activeTerminalFrame?.size?.rows || 40, frameCols = activeTerminalFrame?.size?.cols || 160;
       const terminalScreen = useMemo(() => terminalScreenModel(activeTerminalFrame?.raw ?? "", frameRows, frameCols, { decorate: true, highlight: preferences.highlight, commandAnnotations: activeTerminalFrame?.commandAnnotations, startOffset: (activeTerminalFrame?.nextOffset ?? 0) - (activeTerminalFrame?.raw?.length ?? 0) }), [activeTerminalFrame?.raw, activeTerminalFrame?.commandAnnotations, activeTerminalFrame?.nextOffset, frameRows, frameCols, preferences.highlight]);
       const terminalOutput = terminalScreen.text;
@@ -2453,7 +2578,7 @@ window.__ModuleLoader__.load({
               attempt = 0;
               if (previous?.streamId && previous.streamId !== value.streamId) setReviewStream(activeFrameKey);
               if (value.text && !stickToBottom.current) setUnreadOutput(true);
-              const changed = value.reset || Boolean(value.text) || previous?.status?.kind !== value.status?.kind || previous?.activity !== value.activity || previous?.size?.rows !== value.size?.rows || previous?.size?.cols !== value.size?.cols || JSON.stringify(previous?.operation) !== JSON.stringify(value.operation) || JSON.stringify(previous?.control) !== JSON.stringify(value.control) || JSON.stringify(previous?.toolReceipt) !== JSON.stringify(value.toolReceipt) || JSON.stringify(previous?.commandAnnotations) !== JSON.stringify(value.commandAnnotations);
+              const changed = value.reset || Boolean(value.text) || previous?.status?.kind !== value.status?.kind || previous?.activity !== value.activity || JSON.stringify(previous?.mml) !== JSON.stringify(value.mml) || previous?.size?.rows !== value.size?.rows || previous?.size?.cols !== value.size?.cols || JSON.stringify(previous?.operation) !== JSON.stringify(value.operation) || JSON.stringify(previous?.control) !== JSON.stringify(value.control) || JSON.stringify(previous?.toolReceipt) !== JSON.stringify(value.toolReceipt) || JSON.stringify(previous?.commandAnnotations) !== JSON.stringify(value.commandAnnotations);
               if (changed || !previous) {
                 const next = mergeTerminalFrame(terminalFramesRef.current[activeFrameKey], value);
                 const frames = { ...terminalFramesRef.current, [activeFrameKey]: next };
@@ -2523,22 +2648,22 @@ window.__ModuleLoader__.load({
           rawInputSending.current = false;
         }
       }, [activeSessionId, openFromSshCommand, sessionId, snapshot.bound, snapshot.localError, snapshot.sessions]);
-      const queueRawInput = useCallback((text) => { if (!text || !terminalReady) return; if (quickSending.current) { setError("QUICK_DISPATCH_PENDING: 快捷命令正在下发，请稍后输入。"); return; } if (pasteSending.current) { setError("TERMINAL_INPUT_PENDING: 粘贴正在发送，请稍后输入。"); return; } const draftKey = `${sessionId ?? ""}:${activeTerminalId}:${activeTerminalFrame?.streamId}`; const pending = terminalDraftPending(Boolean(rawInputDrafts.current.has(draftKey) ? rawInputDrafts.current.get(draftKey) : manualDrafts.current.get(draftKey)), text); if (!rememberTerminalDraft(draftKey, true)) { setError(draftLimitMessage); return; } rawInputDrafts.current.set(draftKey, pending); queueTerminalInput(rawInputQueue.current, { session: activeTerminalId, sessionId, streamId: activeTerminalFrame?.streamId, text }); if (rawInputTimer.current || rawInputSending.current) return; rawInputTimer.current = window.setTimeout(() => { rawInputTimer.current = undefined; void flushRawInput(); }, 20); }, [activeTerminalId, flushRawInput, sessionId, terminalReady, activeTerminalFrame?.streamId]);
+      const queueRawInput = useCallback((text) => { if (!text || !terminalReady) return; if (mmlCommandInput) { changeMmlDraft((mmlDrafts.current.get(mmlDraftKey) ?? "") + text); return; } if (quickSending.current) { setError("QUICK_DISPATCH_PENDING: 快捷命令正在下发，请稍后输入。"); return; } if (pasteSending.current) { setError("TERMINAL_INPUT_PENDING: 粘贴正在发送，请稍后输入。"); return; } const draftKey = `${sessionId ?? ""}:${activeTerminalId}:${activeTerminalFrame?.streamId}`; const pending = terminalDraftPending(Boolean(rawInputDrafts.current.has(draftKey) ? rawInputDrafts.current.get(draftKey) : manualDrafts.current.get(draftKey)), text); if (!rememberTerminalDraft(draftKey, true)) { setError(draftLimitMessage); return; } rawInputDrafts.current.set(draftKey, pending); queueTerminalInput(rawInputQueue.current, { session: activeTerminalId, sessionId, streamId: activeTerminalFrame?.streamId, text }); if (rawInputTimer.current || rawInputSending.current) return; rawInputTimer.current = window.setTimeout(() => { rawInputTimer.current = undefined; void flushRawInput(); }, 20); }, [activeTerminalId, flushRawInput, sessionId, terminalReady, activeTerminalFrame?.streamId, mmlCommandInput, mmlDraftKey]);
       useEffect(() => { rawInputRevision.current += 1; rawInputQueue.current = []; rawInputDrafts.current.clear(); pendingSshInputRef.current = ""; setPendingSshInput(""); setTerminalInput(""); }, [sessionId]);
       useEffect(() => () => { rawInputRevision.current += 1; if (rawInputTimer.current) window.clearTimeout(rawInputTimer.current); if (scrollIntentTimer.current) window.clearTimeout(scrollIntentTimer.current); rawInputQueue.current = []; rawInputDrafts.current.clear(); }, []);
       const keySequence = (event) => { if (event.ctrlKey && !event.altKey && !event.metaKey) { const key = event.key.toLowerCase(); if (key === "v") return undefined; if (key.length === 1 && key >= "a" && key <= "z") return String.fromCharCode(key.charCodeAt(0) - 96); if (key === "[") return "\u001b"; if (key === "\\") return "\u001c"; if (key === "]") return "\u001d"; if (key === "^") return "\u001e"; if (key === "_") return "\u001f"; if (key === " ") return "\u0000"; } if (event.key === "Tab") return event.shiftKey ? "\u001b[Z" : "\t"; const sequences = { Enter: "\r", Escape: "\u001b", Backspace: "\u007f", Delete: "\u001b[3~", ArrowUp: "\u001b[A", ArrowDown: "\u001b[B", ArrowRight: "\u001b[C", ArrowLeft: "\u001b[D", Home: "\u001b[H", End: "\u001b[F", PageUp: "\u001b[5~", PageDown: "\u001b[6~", Insert: "\u001b[2~" }; return sequences[event.key]; };
       const addGroup = async () => { const name = await askPanel("环境分组名称", ""); if (name) { const result = await action({ action: "group.create", name }); if (result) setEnvironmentGroup(result.group); } };
       const editGroup = async (group) => { const name = await askPanel("新的环境分组名称", group); if (name && name !== group) { const result = await action({ action: "group.rename", group, name }); if (result) setEnvironmentGroup(result.group); } };
-      const openEnvironmentForm = (initial) => { setEnvironmentError(""); setEnvironmentTest(null); setEnvironmentForm({ mode: initial ? "edit" : "create", id: initial?.id ?? "", name: initial?.name ?? "", host: initial?.host ?? "", username: initial?.username ?? "root", group: initial?.group ?? (environmentGroup || snapshot.groups[0] || "default"), port: String(initial?.port ?? (initial?.transport === "telnet" ? 23 : 22)), passwordRef: initial?.passwordRef === "configured" ? "" : initial?.passwordRef ?? "", password: "", privateKeyPath: initial?.privateKeyPath ?? "", passphrase: "", passphraseConfigured: !!initial?.passphraseConfigured, clearPassphrase: false, credentialConfigured: initial?.passwordRef === "configured", ...environmentProfileValues(initial), ...environmentConnectionValues(initial) }); };
+      const openEnvironmentForm = (initial) => { setEnvironmentError(""); setEnvironmentTest(null); setEnvironmentForm({ mode: initial ? "edit" : "create", id: initial?.id ?? "", name: initial?.name ?? "", host: initial?.host ?? "", username: initial?.username ?? "root", group: initial?.group ?? (environmentGroup || snapshot.groups[0] || "default"), port: String(initial?.port ?? (initial?.transport === "telnet" ? 23 : 22)), passwordRef: initial?.passwordRef === "configured" ? "" : initial?.passwordRef ?? "", password: "", privateKeyPath: initial?.privateKeyPath ?? "", passphrase: "", passphraseConfigured: !!initial?.passphraseConfigured, clearPassphrase: false, credentialConfigured: initial?.passwordRef === "configured", ...environmentProfileValues(initial), ...environmentConnectionValues(initial), ...mmlFormValues(initial) }); };
       const updateEnvironmentForm = (field, value) => setEnvironmentForm((current) => current ? { ...current, [field]: value } : current);
       const saveEnvironmentForm = async event => {
         event.preventDefault();
         if (!environmentForm) return;
         const form = environmentForm, serial = form.transport === "serial";
-        const connection = environmentConnectionFromForm(form), advanced = environmentProfileFromForm(form);
-        if (connection.error || advanced.error) { setEnvironmentError(connection.error || advanced.error); return; }
+        const connection = environmentConnectionFromForm(form), advanced = environmentProfileFromForm(form), mml = mmlFormSettings(form);
+        if (connection.error || advanced.error || mml.error) { setEnvironmentError(connection.error || advanced.error || mml.error); return; }
         const environment = { ...(form.id ? {id:form.id.trim()} : {}), name: form.name.trim() || (serial ? connection.serial.path : form.host.trim()),
-          group: form.group.trim() || "default", ...connection };
+          group: form.group.trim() || "default", ...connection, ...mml };
         environment.cliProfile = advanced.cliProfile;
         environment.terminal = advanced.terminal;
         if (!serial) {
@@ -2571,6 +2696,7 @@ window.__ModuleLoader__.load({
           if (pasteSending.current || rawInputSending.current || rawInputQueue.current.length) { setError("TERMINAL_INPUT_PENDING: 终端输入正在发送，请稍后再次确认粘贴。"); return; }
           const revision = rawInputRevision.current;
           const input = pasteSubmission(pasteDraft, sessionId);
+          if (mmlCommandInput) { changeMmlDraft(mmlDraft + input.text); setPasteDraft(null); return; }
           const key = `${sessionId ?? ""}:${input.session}:${input.streamId}`;
           const pending = terminalDraftPending(manualDrafts.current.get(key), input.text);
           if (pending && !rememberTerminalDraft(key, true)) { setError(draftLimitMessage); return; }
@@ -2627,6 +2753,7 @@ window.__ModuleLoader__.load({
         });
       };
       const terminalKeyDown = event => {
+        if (mmlCommandInput) return;
         if (event.defaultPrevented) return;
         const hasSelection = Boolean(terminalSelectionText(window.getSelection?.(), outputRef.current));
         const clipboardAction = terminalShortcutAction(event, hasSelection);
@@ -2728,9 +2855,10 @@ window.__ModuleLoader__.load({
           h("label", { style: { flex: 1 } }, "用户名", h("input", { autoComplete: "username", value: environmentForm.username, onChange: (event) => updateEnvironmentForm("username", event.target.value), placeholder: "root" })),
           h("label", { style: { width: "72px" } }, "端口", h("input", { value: environmentForm.port, onChange: (event) => updateEnvironmentForm("port", event.target.value), inputMode: "numeric" })),
         ),
+        h(MmlFields, { form: environmentForm, change: updateEnvironmentForm }),
         h("label", null, "环境分组", h("input", { value: environmentForm.group, onChange: (event) => updateEnvironmentForm("group", event.target.value), placeholder: "default" })),
-        environmentForm.transport === "ssh" ? h("label", null, "目标系统", h("select", { "aria-label": "目标系统", value: environmentForm.platform, onChange: event => { updateEnvironmentForm("platform", event.target.value); if (event.target.value === "posix") updateEnvironmentForm("shell", "server-default"); } }, [["auto", "自动 / 设备 CLI"], ["windows", "Windows 桌面 / Server"], ["posix", "Linux / Unix"]].map(([value, label]) => h("option", { key: value, value }, label)))) : null,
-        environmentForm.transport === "ssh" ? h("label", null, "SSH Shell", h("select", { "aria-label": "SSH Shell", value: environmentForm.shell, disabled: environmentForm.platform === "posix", onChange: event => updateEnvironmentForm("shell", event.target.value) }, [["server-default", "服务器默认"], ["cmd", "CMD"], ["windows-powershell", "Windows PowerShell 5.1"], ["pwsh", "PowerShell 7（需目标已安装）"]].map(([value, label]) => h("option", { key: value, value }, label)))) : null,
+        environmentForm.transport === "ssh" && environmentForm.commandMode !== "mml" ? h("label", null, "目标系统", h("select", { "aria-label": "目标系统", value: environmentForm.platform, onChange: event => { updateEnvironmentForm("platform", event.target.value); if (event.target.value === "posix") updateEnvironmentForm("shell", "server-default"); } }, [["auto", "自动 / 设备 CLI"], ["windows", "Windows 桌面 / Server"], ["posix", "Linux / Unix"]].map(([value, label]) => h("option", { key: value, value }, label)))) : null,
+        environmentForm.transport === "ssh" && environmentForm.commandMode !== "mml" ? h("label", null, "SSH Shell", h("select", { "aria-label": "SSH Shell", value: environmentForm.shell, disabled: environmentForm.platform === "posix", onChange: event => updateEnvironmentForm("shell", event.target.value) }, [["server-default", "服务器默认"], ["cmd", "CMD"], ["windows-powershell", "Windows PowerShell 5.1"], ["pwsh", "PowerShell 7（需目标已安装）"]].map(([value, label]) => h("option", { key: value, value }, label)))) : null,
         h("details", { className: "dsh-remote-ops__formAdvanced" }, h("summary", null, environmentForm.transport === "telnet" ? "连接、编码与登录提示符" : environmentForm.transport === "serial" ? "连接与编码" : "连接、编码与主机指纹"), h("div", { className: "dsh-remote-ops__formAdvancedBody" },
           h("label", null, "连接超时（毫秒）", h("input", { value: environmentForm.readyTimeoutMs, inputMode: "numeric", onChange: event => updateEnvironmentForm("readyTimeoutMs", event.target.value) })),
           h("label", null, "默认 Shell 输入 / 输出编码", h("select", { "aria-label": "默认 Shell 输入 / 输出编码", value: environmentForm.encoding, onChange: event => updateEnvironmentForm("encoding", event.target.value) }, ["utf-8", "gb18030", "big5", "windows-1252", "iso-8859-1"].map(value => h("option", { key: value, value }, value)))),
@@ -2761,7 +2889,7 @@ window.__ModuleLoader__.load({
               onPrimary: env => void connect(env), primaryLabel: "连接", primaryDisabled: () => !sessionId, onTest: env => void testSavedEnvironment(env), hidden: !drawer || environmentKind !== "ssh",
               extraActions: env => env.transport === "serial" ? [] : [{ label: "新建独立连接", disabled: !sessionId || (env.connectionCount ?? 0) >= (env.maxConnections ?? 3), run: () => void connect(env, true) }],
               onDelete: async env => { const result = await request("/api/dsh-remote-ops/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "environment.delete", environment: env.id, sessionId }) }); await refresh(); return !!result.deleted; },
-              describe: env => (env.transport === "serial" ? `SERIAL · ${env.serial.path} · ${env.serial.baudRate ?? 9600} baud` : `${env.transport === "telnet" ? "TELNET" : "SSH"} · ${env.username ? env.username + "@" : ""}${env.host}:${env.port ?? (env.transport === "telnet" ? 23 : 22)}`) + (env.connectionCount ? " · 已连接 " + env.connectionCount : " · 未连接"), renderDetails: renderEnvironmentConnections,
+              describe: env => (env.transport === "serial" ? `SERIAL · ${env.serial.path} · ${env.serial.baudRate ?? 9600} baud` : `${env.transport === "telnet" ? "TELNET" : "SSH"} · ${env.username ? env.username + "@" : ""}${env.host}:${env.port ?? (env.transport === "telnet" ? 23 : 22)}`) + (env.commandMode === "mml" ? " · MML" : "") + (env.connectionCount ? " · 已连接 " + env.connectionCount : " · 未连接"), renderDetails: renderEnvironmentConnections,
             })));
       const quickPanel = h(QuickCommands, { commands: snapshot.quickCommands, groups: snapshot.quickGroups, owner: sessionId, target: activeSession, frame: activeTerminalFrame, ready: terminalReady, open: quickOpen, setOpen: setQuickOpen, height: quickHeight, setHeight: setQuickHeight, action, workspaceAction, onSending: value => { quickSending.current = value; }, hidden: module !== "terminal" || diagnosticsOpen || !!settingsTab, inputPending: () => Boolean(pasteSending.current || rawInputSending.current || rawInputQueue.current.length || composingRef.current || terminalInputRef.current?.value || manualDrafts.current.get(`${sessionId ?? ""}:${activeTerminalId}:${activeTerminalFrame?.streamId}`)) });
       const markUserScrollIntent = (event) => {
@@ -2770,7 +2898,7 @@ window.__ModuleLoader__.load({
         if (scrollIntentTimer.current) window.clearTimeout(scrollIntentTimer.current);
         scrollIntentTimer.current = window.setTimeout(() => { userScrollIntent.current = false; scrollIntentTimer.current = undefined; }, 250);
       };
-      const terminalInputCapture = h("textarea", { ref: terminalInputRef, className: "dsh-remote-ops__inputCapture", value: terminalInput, readOnly: !terminalReady, spellCheck: false, autoCapitalize: "off", autoCorrect: "off", "aria-label": "终端输入", onFocus: () => setInputFocused(true), onBlur: () => setInputFocused(false), onCompositionStart: () => { composingRef.current = true; }, onCompositionEnd: () => { composingRef.current = false; }, onChange: (event) => { const value = event.target.value; const completed = terminalInputCompositionValue(value, composingRef.current || event.isComposing || event.nativeEvent?.isComposing); setTerminalInput(value); if (completed !== undefined) { if (completed) queueRawInput(completed); setTerminalInput(""); } }, onKeyDown: terminalKeyDown, onPaste: handleTerminalPaste });
+      const terminalInputCapture = mmlCommandInput ? null : h("textarea", { ref: terminalInputRef, className: "dsh-remote-ops__inputCapture", value: terminalInput, readOnly: !terminalReady, spellCheck: false, autoCapitalize: "off", autoCorrect: "off", "aria-label": "终端输入", onFocus: () => setInputFocused(true), onBlur: () => setInputFocused(false), onCompositionStart: () => { composingRef.current = true; }, onCompositionEnd: () => { composingRef.current = false; }, onChange: (event) => { const value = event.target.value; const completed = terminalInputCompositionValue(value, composingRef.current || event.isComposing || event.nativeEvent?.isComposing); setTerminalInput(value); if (completed !== undefined) { if (completed) queueRawInput(completed); setTerminalInput(""); } }, onKeyDown: terminalKeyDown, onPaste: handleTerminalPaste });
       const jumpToLatest = () => { stickToBottom.current = true; setUnreadOutput(false); const node = outputRef.current; if (node) node.scrollTop = node.scrollHeight; terminalInputRef.current?.focus(); };
       const activityLabel = { waiting: "等待回传", inferred_idle: "静默 · 完成未知", timeout: "等待超时", cancelled: "已中断等待", session_exit: "已退出" }[activeTerminalFrame?.activity];
       const inputControl = activeTerminalFrame?.control ?? activeSession?.control ?? {};
@@ -2810,7 +2938,7 @@ window.__ModuleLoader__.load({
             h("button", { onClick: event => { event.currentTarget.closest("details").open = false; void copyTerminalSelection(); } }, h(IconCopyOutline16, { "aria-hidden": true }), "复制选中内容"),
             h("button", { disabled: !terminalReady, onClick: event => { event.currentTarget.closest("details").open = false; void pasteClipboard(); } }, "粘贴到终端"),
             h("button", { disabled: !activeSession, onClick: event => { event.currentTarget.closest("details").open = false; selectTerminalOutput(); } }, "全选输出"),
-            h("button", { disabled: !sessionId || !activeSession || activeSession.disconnected || ["serial", "telnet"].includes(activeSession.kind), onClick: event => { const menu = event.currentTarget.closest("details"); menu.open = false; menu.querySelector("summary")?.focus(); setCommandTarget({ ...activeSession }); } }, "独立命令"),
+            h("button", { disabled: !sessionId || !activeSession || activeSession.disconnected || !!activeMml || ["serial", "telnet"].includes(activeSession.kind), onClick: event => { const menu = event.currentTarget.closest("details"); menu.open = false; menu.querySelector("summary")?.focus(); setCommandTarget({ ...activeSession }); } }, "独立命令"),
             h("button", { disabled: logExporting, onClick: event => { event.currentTarget.closest("details").open = false; void exportLogs(true); } }, "一键打包本会话全部日志"),
             h("small", null, "包含仍保留的已关闭终端。"),
             h("button", { onClick: event => { event.currentTarget.closest("details").open = false; const details = outputRef.current?.closest("section")?.querySelector(".dsh-remote-ops__statusDetails"); if (details) { details.open = true; details.querySelector("summary")?.focus(); } } }, "连接与输出详情")))
@@ -2826,6 +2954,11 @@ window.__ModuleLoader__.load({
           terminalInputCapture,
           unreadOutput ? h("button", { className: "dsh-remote-ops__newOutput", onClick: jumpToLatest, title: "回到最新输出" }, "↓ 新输出") : null,
         ) : h("div", { className: "dsh-remote-ops__screen dsh-remote-ops__screenEmpty", onClick: () => terminalInputRef.current?.focus(), onContextMenu: openTerminalMenu, onKeyDown: terminalKeyDown, onPaste: handleTerminalPaste }, h("div", { className: "dsh-remote-ops__empty" }, h("div", null, h("div", { style: { fontSize: "22px", marginBottom: "8px" } }, "›_"), h("div", null, terminalReady ? "输入 ssh [user@]host 并按 Enter 连接，或从环境抽屉选择环境。" : "本地终端尚未就绪，可通过 + 按需新建"), pendingSshInput ? h("pre", { className: "dsh-remote-ops__pendingCommand" }, pendingSshInput) : null)), terminalInputCapture, h("div", { className: "dsh-remote-ops__screenHint" }, terminalReady ? "输入 SSH 命令 · Enter 连接" : "本地终端尚未就绪，可通过 + 按需新建")),
+        mmlCommandInput ? h('form', { className: 'dsh-remote-ops__mmlInput', onSubmit: submitMml },
+          h('textarea', { ref: terminalInputRef, rows: 1, 'aria-label': 'MML 命令输入', placeholder: '输入一条完整 MML 命令，Enter 发送', spellCheck: false, value: mmlDraft, disabled: !terminalReady,
+            onChange: event => changeMmlDraft(event.target.value), onKeyDown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent?.isComposing) { event.preventDefault(); void submitMml(event); } } }),
+          h('button', { type: 'submit', disabled: !mmlCanSend || !mmlDraft.trim() }, '发送')) : null,
+        activeMml ? h('div', { className: 'dsh-remote-ops__mmlStatus', role: 'status', 'data-status': activeMml.command?.status }, mmlStatusText(activeMml)) : null,
         h("div", { className: "dsh-remote-ops__terminalStatus", role: "status" },
           logExporting ? h("span", null, "正在打包日志…") : null,
           clipboardNotice ? h("span", { className: "dsh-remote-ops__clipboardNotice" }, clipboardNotice) : null,

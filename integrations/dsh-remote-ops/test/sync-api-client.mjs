@@ -22,5 +22,10 @@ const desktopFrom=next.indexOf(desktopStart),desktopTo=next.indexOf(desktopEnd);
 if(desktopFrom<0||desktopTo<desktopFrom)throw Error('Desktop client generation markers missing');
 const desktop=readFileSync(new URL('../lib/desktop-client.js',import.meta.url),'utf8').replace(/^export /gm,'');
 next=next.slice(0,desktopFrom)+desktopStart+'\n'+desktop.split('\n').map(line=>line?'    '+line:'').join('\n')+'\n    const DesktopWorkspacePanel = createDesktopPanel(React, request);\n'+desktopEnd+next.slice(desktopTo+desktopEnd.length);
+const mmlStart='    // BEGIN generated MML client',mmlEnd='    // END generated MML client';
+const mmlFrom=next.indexOf(mmlStart),mmlTo=next.indexOf(mmlEnd);
+if(mmlFrom<0||mmlTo<mmlFrom)throw Error('MML client generation markers missing');
+const mml=['mml-config.js','mml-client.js'].map(file=>readFileSync(new URL('../lib/'+file,import.meta.url),'utf8').replace(/^import .* from '\.\/mml-config\.js';\r?\n/m,'').replace(/^export /gm,'')).join('\n');
+next=next.slice(0,mmlFrom)+mmlStart+'\n'+mml.split('\n').map(line=>line?'    '+line:'').join('\n')+'\n    const MmlFields = createMmlFields(React);\n'+mmlEnd+next.slice(mmlTo+mmlEnd.length);
 if(process.argv.includes('--check')){if(next!==current)throw Error('API client is stale; run node test/sync-api-client.mjs');}
 else writeFileSync(clientUrl,next);

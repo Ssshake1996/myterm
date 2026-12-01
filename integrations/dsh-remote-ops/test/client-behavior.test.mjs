@@ -18,7 +18,7 @@ function loadClientFunction(name, endMarker, includeFrom = name, globals = {}) {
 
 const terminalScreenModel = loadClientFunction("terminalScreenModel", "    const terminalVisibleText");
 const terminalVisibleText = loadClientFunction("terminalVisibleText", "    const parseSshCommand =", "terminalScreenModel");
-const parseSshCommand = loadClientFunction("parseSshCommand", "\n    const terminalUsesGrid");
+const parseSshCommand = loadClientFunction("parseSshCommand", "\n    // BEGIN generated MML client");
 const environmentProfileValues = loadClientFunction("environmentProfileValues", "\n    // end environment form helpers");
 const environmentProfileFromForm = loadClientFunction("environmentProfileFromForm", "\n    // end environment form helpers");
 const terminalSizeOptions = loadClientFunction("terminalSizeOptions", "\n    // end environment form helpers", "TERMINAL_SIZE_PRESETS");

@@ -1,7 +1,7 @@
 import { createServer } from 'node:net';
 
 // Loopback-only test device. This parser is intentionally independent of the plugin.
-export async function startTelnetDevice({mode='username-password',username='operator',password='local-telnet-fixture-password'}={}) {
+export async function startTelnetDevice({mode='username-password',username='operator',password='local-telnet-fixture-password',commandHandler}={}) {
   const sockets=new Set(), commands=[], stats={connections:0,logins:0,passwordAttempts:0,windows:[]};
   const server=createServer(socket=>{
     stats.connections++;sockets.add(socket);socket.on('close',()=>sockets.delete(socket));socket.on('error',()=>{});
@@ -14,6 +14,7 @@ export async function startTelnetDevice({mode='username-password',username='oper
       if(phase==='username'){if(text!==username){socket.write('\r\nLogin incorrect\r\n');prompt();return;}phase='password';socket.write('\r\n');prompt();return;}
       if(phase==='password'){stats.passwordAttempts++;if(text!==password){socket.write('\r\nLogin incorrect\r\n');prompt();return;}stats.logins++;phase='command';socket.write('\r\nWelcome to isolated Telnet device\r\n');prompt();return;}
       commands.push(text);
+      if(commandHandler) return commandHandler(text,socket);
       socket.write('\r\n'+(text==='show version'?'TELNET_AGENT_VERIFIED version 1.0':text==='show human'?'TELNET_HUMAN_VERIFIED':text==='show after'?'TELNET_HOT_RELOAD_VERIFIED':text==='show 中文'?'中文显示正确':'result: '+text)+'\r\n');prompt();
     };
     socket.on('data',bytes=>{

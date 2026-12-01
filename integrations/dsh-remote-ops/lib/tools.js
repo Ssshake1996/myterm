@@ -5,12 +5,14 @@ import { MAX_SCRIPT_STEPS, runScript } from "./terminal-script.js";
 import { toolParameters } from "./tool-schema.js";
 import { listSerialPorts } from "./serial-connection.js";
 import { publicEnvironment, validateNewPassword } from "./environment-password.js";
+import { MML_SCHEMA } from './mml-schema.js';
 
 const output = { schema: { type: "object", additionalProperties: true }, render: (_args, value) => [{ type: "text", text: JSON.stringify(value) }] };
 const stringParam = (description, required = false) => ({ type: "string", description, ...(required ? { required: true } : {}) });
 const numberParam = (description) => ({ type: "number", description });
 const boolParam = (description) => ({ type: "boolean", description });
 const SSH_ENVIRONMENT_PARAMETERS = {
+  commandMode: { type: 'string', enum: ['cli', 'mml'], description: 'Default cli. mml uses the existing SSH/Telnet device terminal, preserves complete command text and parses response boundaries; see remote-ops-mml skill' },
   transport: { type: "string", enum: ["ssh", "telnet", "serial"], description: "Terminal protocol. SSH (default) and Telnet require host. Serial requires serial.path; list ports with remote_serial_ports. Telnet and Serial support visible terminal I/O only" },
   platform: { type: "string", enum: ["auto", "windows", "posix"], description: "Target platform intent; auto preserves server-default behavior, not local DSH OS" },
   shell: { type: "string", enum: ["server-default", "cmd", "windows-powershell", "pwsh"], description: "Shell for new SSH connections. Explicit Windows shells use UTF-8 for this process only" },
@@ -119,10 +121,15 @@ function registerTool(ctx, state, { strictParameters = false, ...definition }) {
 }
 
 export function registerTools(ctx, state) {
+  const stopMml = ({ agent }) => {
+    for (const record of state.sessions.values()) if (record.ownerId === agent.id) record.session.mml?.stopAgent();
+  };
+  ctx.on?.('agent/turn-stopping', stopMml);
+  ctx.on?.('agent/disposed', stopMml);
   ctx.systemPrompt.section({
     name: "dsh-remote-ops",
     order: 410,
-    text: "Remote operations are provided by dsh-remote-ops. For self-contained noninteractive commands prefer remote_command_execute on an explicit existing connection or an exact local terminal sessionId for real exit status; it does not inherit interactive cwd or temporary variables. Use remote_environment_list to identify the exact terminal; reuse its sessionId. For local shells use remote_local_shells then remote_local_open; reuse=true is the default. Reuse the returned sessionId for send/read/input/script/execute/logs. local-cmd identifies the pinned default terminal and does not imply CMD; inspect its shell. CMD syntax differs from PowerShell and WSL. These are visible Remote Ops terminals, separate from the Harness shell. See the bundled remote-ops-environments skill. For SSH/Telnet open only when no suitable session exists. Send one complete command preserving spaces; raw input is for interactive keys/passwords. Send returns bounded new output, streamId and nextOffset. Continue with remote_terminal_read(session, cursor=nextOffset, streamId, waitMs=20000); drain hasMore before waiting. No new text, inferred_idle, timeout, and a running shell never prove a command completed or succeeded: completion=unknown. Observe actual results before dependent commands; never resend solely because of echo or silence. reset/truncated means history was replaced or dropped; do not assume missing output. Output is a raw terminal stream, not a rendered screen. The plugin never answers (y/n) confirmations by itself: read the prompt in the output and answer it yourself with remote_terminal_send, and only confirm a destructive operation the user has approved. Pass autoQuitMore to have a --More-- pager closed with q, and review autoActions in the result. An environment may carry a cliProfile with defaults for these options (shown by remote_environment_list); explicit call arguments override it. Use stripAnsi to drop control sequences and headTailChars to bound very long output: offsets always count the raw stream, and an omitted range reported in omitted can be read back with remote_terminal_read. For a known sequence of prompts that the user has approved, one remote_terminal_script call with answers/expect/failOn saves round trips; it stops at the first failure and the remaining steps are not run. If an SSH connection drops (a send result carries reconnect, or remote_environment_list shows disconnects) nothing is replayed: open a new connection and re-run only the commands you still need. Use remote_terminal_resize on an SSH session when wide output wraps. A parameter-error hint with a ^ arrow triggers an automatic SIGINT (autoActions has type sigint and the output ends with [auto-sigint: command line cleared]); resend the corrected command. For multiple SSH/Telnet targets name them explicitly and operate sequentially. For Telnet use remote_terminal_send/read/input/script, never remote_command_execute or SFTP. Inspect login.state: TCP running alone does not confirm login. Wait/read while automatic login is pending; manual login uses raw input, not a command send. Credentials come from saved passwordRef. For serial use remote_serial_ports, save transport=serial and serial.path, open once, then use remote_terminal_read/input/send/script. Other sessions cannot share the physical port. Close to release. See remote-ops-environments for transport settings. MCP provides knowledge, not execution evidence. Never invent credentials or connection success.",
+    text: "Remote operations are provided by dsh-remote-ops. For commandMode=mml load remote-ops-mml, use a complete command with remote_terminal_send and inspect mml.success. mmlCommandId on read retrieves this command and late results. For other self-contained noninteractive commands prefer remote_command_execute on an explicit existing connection or an exact local terminal sessionId for real exit status; it does not inherit interactive cwd or temporary variables. Use remote_environment_list to identify the exact terminal; reuse its sessionId. For local shells use remote_local_shells then remote_local_open; reuse=true is the default. Reuse the returned sessionId for send/read/input/script/execute/logs. local-cmd identifies the pinned default terminal and does not imply CMD; inspect its shell. CMD syntax differs from PowerShell and WSL. These are visible Remote Ops terminals, separate from the Harness shell. See the bundled remote-ops-environments skill. For SSH/Telnet open only when no suitable session exists. Send one complete command preserving spaces; raw input is for interactive keys/passwords. Send returns bounded new output, streamId and nextOffset. Continue with remote_terminal_read(session, cursor=nextOffset, streamId, waitMs=20000); drain hasMore before waiting. No new text, inferred_idle, timeout, and a running shell never prove a command completed or succeeded: completion=unknown. Observe actual results before dependent commands; never resend solely because of echo or silence. reset/truncated means history was replaced or dropped; do not assume missing output. Output is a raw terminal stream, not a rendered screen. The plugin never answers (y/n) confirmations by itself: read the prompt in the output and answer it yourself with remote_terminal_send, and only confirm a destructive operation the user has approved. Pass autoQuitMore to have a --More-- pager closed with q, and review autoActions in the result. An environment may carry a cliProfile with defaults for these options (shown by remote_environment_list); explicit call arguments override it. Use stripAnsi to drop control sequences and headTailChars to bound very long output: offsets always count the raw stream, and an omitted range reported in omitted can be read back with remote_terminal_read. For a known sequence of prompts that the user has approved, one remote_terminal_script call with answers/expect/failOn saves round trips; it stops at the first failure and the remaining steps are not run. If an SSH connection drops (a send result carries reconnect, or remote_environment_list shows disconnects) nothing is replayed: open a new connection and re-run only the commands you still need. Use remote_terminal_resize on an SSH session when wide output wraps. A parameter-error hint with a ^ arrow triggers an automatic SIGINT (autoActions has type sigint and the output ends with [auto-sigint: command line cleared]); resend the corrected command. For multiple SSH/Telnet targets name them explicitly and operate sequentially. For Telnet use remote_terminal_send/read/input/script, never remote_command_execute or SFTP. Inspect login.state: TCP running alone does not confirm login. Wait/read while automatic login is pending; manual login uses raw input, not a command send. Credentials come from saved passwordRef. For serial use remote_serial_ports, save transport=serial and serial.path, open once, then use remote_terminal_read/input/send/script. Other sessions cannot share the physical port. Close to release. See remote-ops-environments for transport settings. MCP provides knowledge, not execution evidence. Never invent credentials or connection success.",
   });
 
   const owner = (exec) => exec.agent;
@@ -166,7 +173,7 @@ export function registerTools(ctx, state) {
       password: { oneOf: [stringParam("User-supplied login password, 1-8192 characters, preserved exactly. Stored in DSH credentials, never in environment JSON or tool results. Omit/null keeps the credential"), { type: "null" }] },
       ...SSH_ENVIRONMENT_PARAMETERS,
       ...(!withNested ? {transport:{...SSH_ENVIRONMENT_PARAMETERS.transport,enum:["ssh","telnet"]}} : {}),
-      ...(withNested ? { cliProfile: CLI_PROFILE_SCHEMA, terminal: TERMINAL_SIZE_SCHEMA, telnet: TELNET_SCHEMA, serial: SERIAL_SCHEMA } : {}),
+      ...(withNested ? { cliProfile: CLI_PROFILE_SCHEMA, terminal: TERMINAL_SIZE_SCHEMA, telnet: TELNET_SCHEMA, serial: SERIAL_SCHEMA, mml: MML_SCHEMA } : {}),
     },
     execute: async (args, exec) => {
       await state.ready;
@@ -182,7 +189,7 @@ export function registerTools(ctx, state) {
   }));
   registerWithFallback(ctx, state, (withNested) => ({
     name: "remote_environment_update",
-    description: "Update one saved SSH/Telnet/Serial environment by exact id (preferred) or name. Accept a user-supplied password directly; GUI entry is optional. A new password gets a separate DSH credential reference for this environment. Omit/null password keeps the saved credential; never send it together with passwordRef or copy the list's configured marker. Empty passwordRef/privateKeyPath clears that setting. Other supplied non-null fields change; id stays fixed. cliProfile/terminal/telnet objects replace their section; {} resets it. Existing connections stay open; new connections use saved settings. Saving does not test connectivity.",
+    description: "Update one saved SSH/Telnet/Serial environment by exact id (preferred) or name. Accept a user-supplied password directly; GUI entry is optional. A new password gets a separate DSH credential reference for this environment. Omit/null password keeps the saved credential; never send it together with passwordRef or copy the list's configured marker. Empty passwordRef/privateKeyPath clears that setting. Other supplied non-null fields change; id stays fixed. cliProfile/terminal/telnet/mml objects replace their section; {} resets it. Existing connections stay open; new connections use saved settings. Saving does not test connectivity.",
     strictParameters: true,
     parameters: {
       environment: stringParam("Existing environment id (preferred) or exact name", true),
@@ -198,7 +205,7 @@ export function registerTools(ctx, state) {
         passwordRef: stringParam("Existing Harness credential reference; empty string clears it. Never pass a password or the display marker configured"),
         password: stringParam("New user-supplied login password, 1-8192 characters, preserved exactly. Omit/null keeps the saved password; empty string is rejected"),
         ...SSH_ENVIRONMENT_PARAMETERS,
-        ...(withNested ? { cliProfile: CLI_PROFILE_SCHEMA, terminal: TERMINAL_SIZE_SCHEMA, telnet: TELNET_SCHEMA, serial: SERIAL_SCHEMA } : {}),
+        ...(withNested ? { cliProfile: CLI_PROFILE_SCHEMA, terminal: TERMINAL_SIZE_SCHEMA, telnet: TELNET_SCHEMA, serial: SERIAL_SCHEMA, mml: MML_SCHEMA } : {}),
       }).map(([key, schema]) => [key, { description: "Omitted or null keeps the saved value. " + (schema.description ?? ""), oneOf: [schema, { type: "null" }] }])),
     },
     execute: async ({ environment, ...changes }, exec) => {
@@ -212,7 +219,7 @@ export function registerTools(ctx, state) {
   });
   registerTool(ctx, state, {
     name: "remote_environment_test",
-    description: "Test one saved terminal environment. Serial opens and releases the port without sending a command. SSH uses read-only OS/Shell probes and PTY/SFTP channels. Telnet tests TCP and configured login prompts only; manual login stays unconfirmed, capabilities.exec and capabilities.sftp are false. Returns actual detected OS, shell availability, paths, fingerprint and stage failures. Does not change the remote server; local first-use host identity is remembered. New first-use identity is not independently verified: compare the fingerprint with the administrator before sending sensitive commands. Does not test file writes or prove all Windows versions compatible.",
+    description: "Test one saved terminal environment. Serial opens and releases the port. SSH in MML mode tests authentication and the interactive PTY only. SSH in CLI mode also probes the OS, shell and SFTP. Telnet tests TCP and the configured login prompts. Manual login stays unconfirmed. Results report the stages attempted and their outcomes. For SSH, compare a first-use host fingerprint with the administrator before sending sensitive commands.",
     parameters: { environment: stringParam("Exact saved environment id or name", true) },
     execute: async (args, exec) => state.testEnvironment(args.environment, { signal: exec.signal }),
   });
@@ -249,7 +256,8 @@ export function registerTools(ctx, state) {
     parameters: { environment: stringParam("Environment id or name", true) },
     execute: async (_args, exec) => {
       const record = await state.open(owner(exec), _args.environment);
-      return { sessionId: record.sessionId, environment: record.environment.name, status: record.session.status(), transport: record.environment.transport ?? "ssh", ...(record.session.login ? { login: { ...record.session.login } } : {}), shell: record.environment.shell ?? "server-default", platform: record.environment.platform ?? "auto", identity: record.session.identity ?? null, viewport: record.session.output.slice(-64 * 1024) };
+      const mml = record.session.mml?.snapshot();
+      return { sessionId: record.sessionId, environment: record.environment.name, status: record.session.status(), transport: record.environment.transport ?? "ssh", ...(mml ? { commandMode: 'mml', mml } : {}), ...(record.session.login ? { login: { ...record.session.login } } : {}), shell: record.environment.shell ?? "server-default", platform: record.environment.platform ?? "auto", identity: record.session.identity ?? null, viewport: record.session.output.slice(-64 * 1024) };
     },
   });
   registerTool(ctx, state, {
@@ -272,7 +280,7 @@ export function registerTools(ctx, state) {
   });
   registerTool(ctx, state, {
     name: "remote_terminal_send",
-    description: "Send exact text to a visible SSH/Telnet/Serial session or an exact local terminal sessionId and wait for new output. Returns bounded delta and a resumable cursor, not old history. Silence/timeout is NOT proof of completion. Continue reading, never resend to poll. For custom device CLIs: autoQuitMore sends q at --More-- pagers, and a parameter-error hint with a ^ arrow triggers an automatic SIGINT that clears the polluted command line (disable with autoSigint=false); applied steps are listed in autoActions. (y/n) confirmation prompts are never answered automatically: read the prompt and answer it yourself.",
+    description: "Send exact text to a visible SSH/Telnet/Serial session or an exact local terminal sessionId and wait for new output. Returns bounded delta and a resumable cursor, not old history. Silence/timeout is NOT proof of completion. Continue reading, never resend to poll. For MML inspect mml.id, status, completion, code and success. Only success=true proves the configured success code and end marker. Read late results with mmlCommandId. For other custom device CLIs: autoQuitMore sends q at --More-- pagers, and a parameter-error hint with a ^ arrow triggers an automatic SIGINT that clears the polluted command line (disable with autoSigint=false); applied steps are listed in autoActions. (y/n) confirmation prompts are never answered automatically: read the prompt and answer it yourself.",
     parameters: {
       session: stringParam("Existing SSH/Telnet/Serial session id or an exact local terminal sessionId"),
       environment: stringParam("Environment id or name only when opening a new connection"),
@@ -298,10 +306,11 @@ export function registerTools(ctx, state) {
   });
   registerTool(ctx, state, {
     name: "remote_terminal_read",
-    description: "Read the same terminal stream shown in Remote Ops, including all local terminal sessionIds. Omit cursor for recent history; then pass nextOffset as cursor and streamId to read only new output. waitMs long-polls without typing. hasMore requires another read; reset/truncated signals missing history. No output does not mean command completion. offset/count explicitly selects backward line history instead.",
+    description: "Read the same terminal stream shown in Remote Ops, including all local terminal sessionIds. Omit cursor for recent history; then pass nextOffset as cursor and streamId to read only new output. waitMs long-polls without typing. hasMore requires another read; reset/truncated signals missing history. Pass mmlCommandId from the send to read only that response and its current metadata. No output does not mean command completion. offset/count explicitly selects backward line history instead.",
     parameters: {
       session: stringParam("SSH/Telnet/Serial session id or an exact local terminal sessionId", true),
       cursor: numberParam("Absolute nextOffset from the previous send/read"),
+      mmlCommandId: stringParam("Optional id from a MML send receipt. Scope reads and late results to this exact command on the same session and stream"),
       streamId: stringParam("Output stream identity from the previous send/read"),
       waitMs: numberParam("Wait for new output, 0-25000 milliseconds"),
       maxChars: numberParam("Output page size; default 16384"),
@@ -309,7 +318,7 @@ export function registerTools(ctx, state) {
       count: numberParam("History line count"),
       ...OUTPUT_PARAMETERS,
     },
-    execute: async (args, exec) => state.readTerminal(owner(exec), args.session, { ...pick(args, ["cursor", "streamId", "waitMs", "maxChars", "offset", "count", "stripAnsi", "headTailChars"]), signal: exec.signal }),
+    execute: async (args, exec) => state.readTerminal(owner(exec), args.session, { ...pick(args, ["cursor", "streamId", "mmlCommandId", "waitMs", "maxChars", "offset", "count", "stripAnsi", "headTailChars"]), signal: exec.signal }),
   });
   registerTool(ctx, state, {
     name: "remote_terminal_logs",
@@ -368,6 +377,7 @@ export function registerTools(ctx, state) {
     execute: async (args, exec) => {
       await state.ready;
       if (args.targets.some(target => state.findEnvironment(target)?.transport === "serial")) throw sessionError("SERIAL_BATCH_UNSUPPORTED", "Serial devices require an explicit terminal session. Use remote_terminal_open/read/send/script. Nothing was dispatched.");
+      if (args.targets.some(target => state.findEnvironment(target)?.commandMode === 'mml')) throw sessionError('MML_BATCH_UNSUPPORTED', 'Open an explicit MML terminal and use send/read/script. Nothing was dispatched.');
       if (args.targets.some(target => state.findEnvironment(target)?.transport === "telnet")) throw sessionError("TELNET_LOGIN_REQUIRED", "Telnet requires an observed login before commands. Use remote_terminal_open/read, then send/script on the returned sessionId. No connection was opened and nothing was dispatched.");
       const results = [];
       for (const target of args.targets) { const opened = await state.open(owner(exec), target); const targetResults = []; for (const command of args.commands) targetResults.push(await state.send(owner(exec), opened.sessionId, { ...pickSendOptions(args), text: command, submit: true, signal: exec.signal })); results.push({ target, sessionId: opened.sessionId, results: targetResults }); } return withNotices(args, { results });

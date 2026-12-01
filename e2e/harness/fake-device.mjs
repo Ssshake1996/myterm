@@ -84,6 +84,7 @@ class DeviceCli {
   }
 
   execute(text) {
+    if (this.device.commandHandler) return this.device.commandHandler(text, this.stream);
     const done = (body) => this.write(`\r\n${body}${body ? "\r\n" : ""}${this.prompt}`);
     if (!text) return this.write(`\r\n${this.prompt}`);
     if (text === "show version") return done("Array OS 1.2.3 (build e2e)");
@@ -145,10 +146,10 @@ function execCommand(device, stream, command) {
   stream.end();
 }
 
-export async function startFakeDevice({ name = "Fake Array", username = DEVICE_USER, password = DEVICE_PASSWORD, auth = "password", publicKey, prompt = "admin:/>", dropOn } = {}) {
+export async function startFakeDevice({ name = "Fake Array", username = DEVICE_USER, password = DEVICE_PASSWORD, auth = "password", publicKey, prompt = "admin:/>", dropOn, commandHandler } = {}) {
   const sockets = new Set();
   const log = { connections: 0, authAttempts: 0, raw: [], commands: [], replies: [], executed: [], execs: [], windows: [], interrupts: 0 };
-  const device = { name, host: "127.0.0.1", port: 0, username, password, auth, prompt, log, dropOn, dropConnections: () => { for (const socket of sockets) socket.destroy(); } };
+  const device = { name, host: "127.0.0.1", port: 0, username, password, auth, prompt, log, dropOn, commandHandler, dropConnections: () => { for (const socket of sockets) socket.destroy(); } };
   const server = new Server({ hostKeys: [getHostKey()] }, (client) => {
     log.connections += 1;
     client.on("authentication", (context) => {
