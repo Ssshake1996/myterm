@@ -63,3 +63,36 @@ test('cancellation prevents later desktop steps and uncertain effects are not re
   await new Promise(r=>setImmediate(r));controller.abort();waits.shift()();
   const result=await pending;assert.equal(result.status,'cancelled');assert.equal(result.results.length,1);assert.equal(calls.filter(c=>c.method==='act').length,1);
 });
+
+import {desktopFrameReady,desktopFrameKey,desktopDraftSources} from '../lib/desktop-client.js';
+test('desktop draft identity ignores title and isolates identical HWND values after recreation',()=>{
+  const frame={desktopId:'d',windowId:'3',title:'same',instanceId:'w-1',snapshotId:'s',screenshot:{},receivedAt:1};
+  const key=desktopFrameKey(frame);
+  assert.ok(desktopFrameReady(frame,'d',key,500));
+  assert.equal(desktopFrameReady(frame,'d',key,10002),false);
+  assert.equal(desktopFrameReady({...frame,instanceId:'w-2'},'d',key,501),false);
+  assert.equal(desktopFrameReady({...frame,instanceId:null},'d',key,501),false);
+  assert.equal(desktopFrameReady(frame,'other',key,501),false);
+  assert.equal(desktopFrameKey({...frame,title:'changed'}),key);
+});
+test('GUI rejects changed, unverified or expired window identities before sending any action',async()=>{
+  const {ws,calls}=fixture();const {desktopId}=await ws.connect('a',{environment:'env',windowsSessionId:1});
+  const session=ws.session('a',desktopId);
+  const args={desktopId,snapshotId:'snapshot',expectedInstanceId:'old',steps:[{action:'click',x:10,y:30}]};
+  for(const [requestId,instanceId] of [['changed','different'],['unknown',null],['expired','old']]){
+    session.observation={instanceId};session.observedLocally=Date.now()-(requestId==='expired'?12000:0);
+    await assert.rejects(ws.act('a',{...args,requestId}),/DESKTOP_WINDOW_CHANGED/);
+  }
+  assert.ok(!calls.some(row=>row.method==='act'));
+});
+
+test('same-title draft recovery keeps all source identities separate and cannot cross a desktop',()=>{
+  const frame={desktopId:'d',instanceId:'new',title:'same'};
+  const entries=['new','first','second','foreign','unrelated'].map((id,i)=>{
+    const row={...frame,instanceId:id,pid:i+1,desktopId:i===3?'another':'d',title:i===4?'different':'same'};
+    return [desktopFrameKey(row),row];
+  });
+  const sources=desktopDraftSources(new Map(entries),frame);
+  assert.deepEqual(sources.map(([,v])=>v.pid),[3,2]);
+  assert.deepEqual(desktopDraftSources(new Map(entries),null),[]);
+});

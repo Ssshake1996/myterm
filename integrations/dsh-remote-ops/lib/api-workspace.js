@@ -56,6 +56,11 @@ export class ApiWorkspace {
     if(this.disposed || signal?.aborted) throw apiError('API_CANCELLED','Nothing was dispatched');
     if(!object(args)||typeof args.requestId!=='string'||!args.requestId.trim()||args.requestId.length>120)throw apiError('API_REQUEST_INVALID','requestId is required (1–120 characters)');
     const env=this.config(args.environment),data=this.owner(owner),key=this.key(owner,env.id);
+    if(args.expectedTarget){
+      const {baseUrl,sshEnvironmentId,portPathTemplate}=args.expectedTarget;
+      if(baseUrl!==env.baseUrl || sshEnvironmentId!==env.sshEnvironmentId || portPathTemplate!==env.portPathTemplate)
+        throw apiError('API_TARGET_CHANGED','API 环境已改变，请重新核对目标并生成草稿。未发送请求。');
+    }
     const fingerprint=createHash('sha256').update(JSON.stringify({kind,...args})).digest('hex');
     const duplicate=data.records.get(args.requestId);
     if(duplicate) {if(duplicate.fingerprint!==fingerprint)throw apiError('API_REQUEST_ID_CONFLICT','requestId was used with different arguments');await duplicate.done;return this.publicRecord(duplicate);}

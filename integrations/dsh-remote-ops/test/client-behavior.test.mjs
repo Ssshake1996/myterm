@@ -398,7 +398,7 @@ test("revealing a transferred file preserves the target pane sort preference", a
       let value = typeof initial === "function" ? initial() : initial;
       const index = ++hook;
       if (index === 2) panes = value = value.map((pane, side) => ({ ...pane, path: side ? "/out" : "/in", sort: "size" }));
-      if (index === 9) value = [task];
+      if (index === 10) value = [task];
       return [value, update => { value = typeof update === "function" ? update(value) : update; if (index === 2) panes = value; }];
     },
     useRef: current => ({ current }), useEffect() {}, useCallback: value => value, useMemo: fn => fn(), FileIcon: "svg",

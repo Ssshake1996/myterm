@@ -7,7 +7,7 @@ const hasSecretField = value => object(value) ? Object.entries(value).some(([key
 export const methods = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
 const fail = message => { throw apiError('API_CONFIG_INVALID', message); };
 const authFields = ['mode','username','passwordRef','loginPath','bodyFormat','usernameField','passwordField','extraBody','tokenSource','tokenPointer','tokenResponseHeader','headerName','prefix','cookieName','csrfCookie','csrfHeader','successPointer','successValue'];
-const configFields = ['id','name','group','baseUrl','sshEnvironmentId','headers','headerRefs','timeoutMs','caPem','auth'];
+const configFields = ['id','name','group','baseUrl','sshEnvironmentId','portPathTemplate','headers','headerRefs','timeoutMs','caPem','auth'];
 const forbiddenHeaders = /^(host|connection|content-length|transfer-encoding|proxy-.*|upgrade|expect|accept-encoding|authorization|cookie|set-cookie)$/i;
 export function headersMap(value, { refs = false } = {}) {
   if (!object(value) || Object.keys(value).length > 64) fail('headers must be an object with at most 64 entries');
@@ -33,15 +33,21 @@ export function normalizeApiConfig(input, previous) {
   if (!object(input)) fail('environment must be an object');
   for (const key of Object.keys(input)) if (!configFields.includes(key)) fail(`Unknown environment field: ${key}`);
   const patch = Object.fromEntries(Object.entries(input).filter(([,v])=>v != null));
-  const value = { id: previous?.id ?? ('api-' + randomUUID()), name:'', group:'default', baseUrl:'', sshEnvironmentId:'', headers:{}, headerRefs:{}, timeoutMs:30000, caPem:'', ...previous, ...patch };
+  const value = { id: previous?.id ?? ('api-' + randomUUID()), name:'', group:'default', baseUrl:'', sshEnvironmentId:'', portPathTemplate:'', headers:{}, headerRefs:{}, timeoutMs:30000, caPem:'', ...previous, ...patch };
   if (previous && value.id !== previous.id) fail('Environment identity cannot change');
   if (typeof value.id !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(value.id)) fail('Invalid environment ID');
-  for (const key of ['name','group','baseUrl','sshEnvironmentId','caPem']) if (typeof value[key] !== 'string') fail(`${key} must be a string`);
+  for (const key of ['name','group','baseUrl','sshEnvironmentId','portPathTemplate','caPem']) if (typeof value[key] !== 'string') fail(`${key} must be a string`);
   value.name=value.name.trim(); value.group=value.group.trim()||'default';
   if (!value.name || value.name.length>120 || value.group.length>120 || value.sshEnvironmentId.length>200) fail('Environment name/group is invalid');
   let url; try { url=new URL(value.baseUrl); } catch { fail('baseUrl must be an HTTP(S) URL'); }
   if (!['http:','https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) fail('baseUrl must be HTTP(S), without credentials, query or fragment');
   value.baseUrl=url.href.replace(/\/$/,'');
+  value.portPathTemplate=value.portPathTemplate.trim();
+  if(value.portPathTemplate){
+    const template=value.portPathTemplate;
+    if(!value.sshEnvironmentId || template.length>512 || !/^\/(?!\/)[\w./~-]*\{port\}[\w./~-]*$/.test(template)) fail('关联终端环境后填写带一个 {port} 的相对路径，如 /interfaces/{port}');
+    endpoint(value.baseUrl,template.replace('{port}','1'));
+  }
   if (!Number.isInteger(value.timeoutMs) || value.timeoutMs<100 || value.timeoutMs>120000) fail('timeoutMs must be an integer from 100 to 120000');
   if (value.caPem.length>131072 || (value.caPem && !value.caPem.includes('-----BEGIN CERTIFICATE-----'))) fail('caPem must contain a PEM CA certificate');
   value.headers=headersMap(value.headers); value.headerRefs=headersMap(value.headerRefs,{refs:true});

@@ -58,7 +58,9 @@ export class DesktopWorkspace {
   snapshot(owner){return {selected:this.selected.get(owner)??null,sessions:[...this.sessions.values()].filter(r=>r.owner===owner).map(r=>this.publicSession(r)),retainedCount:[...(this.closed?.values()??[])].filter(r=>r.owner===owner).length};}
   record(r,event,details={}){r.events.push({at:new Date().toISOString(),event,...details});if(r.events.length>1000)r.events.shift();}
   async observe(owner,args,signal){signal?.throwIfAborted();const r=this.session(owner,args.desktopId);this.active++;
-    try{const target=args.windowId?{windowId:args.windowId}:args.pid?{pid:args.pid}:r.target??{};const value=await r.transport.call('observe',{...target,...(args.listOnly?{listOnly:true}:{})});if(args.windowId||args.pid)r.target=target;if(!args.listOnly)r.observation=value;r.error=null;return {...value,desktopId:r.id};}
+    try{const target=args.windowId?{windowId:args.windowId}:args.pid?{pid:args.pid}:r.target??{};const value=await r.transport.call('observe',{...target,...(args.listOnly?{listOnly:true}:{})});if(args.windowId||args.pid)r.target=target;
+      if(!args.listOnly && (!r.target || r.target===target)){r.observation=value;r.observedLocally=Date.now();}
+      r.error=null;return {...value,desktopId:r.id};}
     catch(error){r.error={code:error.code,message:error.message};throw error;}finally{this.active--;}
   }
   async once(r,requestId,body,work){
@@ -70,15 +72,19 @@ export class DesktopWorkspace {
     entry.promise=(async()=>{r.busy++;this.active++;try{return await work();}finally{r.busy--;this.active--;}})();return entry.promise;
   }
   async launch(owner,args,signal){const normalized=validateLaunch(args),requestId=bounded(args.requestId,'requestId',100),r=this.session(owner,args.desktopId);
-    return this.once(r,requestId,{launch:normalized},async()=>{signal?.throwIfAborted();this.record(r,'launch',{path:normalized.path});try{const result=await r.transport.call('launch',{...normalized,workerId:r.info.workerId,requestId:r.id+':'+requestId});r.target={pid:result.pid};this.record(r,'launched',{pid:result.pid});return {...result,desktopId:r.id};}catch(error){r.error={code:error.code,message:error.message};this.record(r,'error',r.error);throw error;}});
+    return this.once(r,requestId,{launch:normalized},async()=>{signal?.throwIfAborted();this.record(r,'launch',{path:normalized.path});try{const result=await r.transport.call('launch',{...normalized,workerId:r.info.workerId,requestId:r.id+':'+requestId});r.target={pid:result.pid};r.observation=null;this.record(r,'launched',{pid:result.pid});return {...result,desktopId:r.id};}catch(error){r.error={code:error.code,message:error.message};this.record(r,'error',r.error);throw error;}});
   }
   async act(owner,args,signal){const normalized=validateDesktopAction(args),r=this.session(owner,args.desktopId);
     return this.once(r,normalized.requestId,normalized,async()=>{
+      if(args.expectedInstanceId!==undefined && (!args.expectedInstanceId ||
+          r.observation?.instanceId!==args.expectedInstanceId || r.id!==this.selected.get(owner) ||
+          Date.now()-r.observedLocally>10000))
+        throw desktopError('DESKTOP_WINDOW_CHANGED','窗口或画面已变化，请重新获取并确认后操作');
       const results=[];let status='completed';
       for(const [index,step] of normalized.steps.entries()){
         if(signal?.aborted){status='cancelled';break;}
         this.record(r,'action',{requestId:normalized.requestId,index,action:step.action,ref:step.ref??null,characters:step.text?.length});
-        try{const result=await r.transport.call('act',{snapshotId:normalized.snapshotId,step,workerId:r.info.workerId,requestId:r.id+':'+normalized.requestId+':'+index});results.push(result);this.record(r,'result',{index,...result});}
+        try{const result=await r.transport.call('act',{snapshotId:normalized.snapshotId,step,...(args.expectedInstanceId?{expectedInstanceId:args.expectedInstanceId}:{}),workerId:r.info.workerId,requestId:r.id+':'+normalized.requestId+':'+index});results.push(result);this.record(r,'result',{index,...result});}
         catch(error){status=error.code==='DESKTOP_OUTCOME_UNKNOWN'||r.transport.closed?'unknown':'failed';r.error={code:error.code,message:error.message};results.push({status,...r.error});this.record(r,'error',r.error);break;}
       }
       if(signal?.aborted)status='cancelled';

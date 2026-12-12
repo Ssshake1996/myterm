@@ -30,6 +30,11 @@ async function until(check, label, timeout = 45000) {
 }
 const held = new Map();
 function respond(command, stream) {
+  if (command === 'LST PORTS;') {
+    const lines = Array.from({length:180},(_,i)=>'port-'+String(i+1).padStart(3,'0')+([5,83,163].includes(i)?' LINK_FAULT loss=9%':' LINK_UP rx=43Mbps'));
+    stream.write('\r\n'+lines.join('\r\n')+'\r\nRETCODE = 0\r\n--- END\r\nNE> ');
+    return;
+  }
   const code = command === 'LST ERROR;' ? '23' : '0';
   stream.write('\r\nALARM test fixture maintenance\r\nRETCODE = ' + code + '\r\n');
   const finish = () => stream.write('RESULT FOR ' + command + '\r\n--- END\r\nNE> ');
@@ -46,15 +51,21 @@ function decode(value) {
   if (typeof value === 'string') { try { return decode(JSON.parse(value)); } catch { return value; } }
   return value;
 }
+let backgroundUrl;
 const model = createServer(async (req,res) => {
   try {
     const chunks=[]; for await (const chunk of req) chunks.push(chunk);
     const {messages=[], tools} = JSON.parse(Buffer.concat(chunks).toString());
-    const marker = /MML_NATIVE_(INIT|SSH|STOP|SETUP|TELNET)/;
+    const marker = /MML_NATIVE_(INIT|SSH|STOP|SETUP|TELNET|BACKGROUND)/;
     const index = messages.findLastIndex(m => m.role === 'user' && marker.test(JSON.stringify(m.content)));
     const stage = index < 0 ? '' : marker.exec(JSON.stringify(messages[index].content))[1];
     const results = messages.slice(index+1).filter(m => m.role==='tool').map(m => decode(m.content));
     const plans = {
+      BACKGROUND: [
+        ['remote_browser_open',{url:backgroundUrl,background:true}],
+        ['remote_browser_run',{requestId:'background-check',browserId:results[0]?.id,pageId:results[0]?.pageId,background:true,
+          steps:[{action:'click',target:{kind:'css',value:'button'}},{action:'read',target:{kind:'css',value:'h3'}}]}],
+      ],
       INIT: [['skill',{name:'remote-ops-mml'}]],
       SSH: [['remote_terminal_send',{session:sshId,text:'LST AGENT;'}], ['remote_terminal_read',{session:sshId,mmlCommandId:results[0]?.mml?.id}], ['remote_terminal_log_export',{all:true,format:'zip'}]],
       STOP: [['remote_terminal_send',{session:sshId,text:'LST STOP;'}]],
@@ -196,6 +207,11 @@ try {
   await until(async()=>(await panel.getByLabel('终端输出',{exact:true}).innerText()).includes('RESULT FOR LST ERROR;'),'visible terminal response for the selected Telnet session');
   pass('Authenticated Telnet returned business failure code 23 to both Agent and GUI');
   await page.screenshot({path:join(out,'mml-workspace.png'),animations:'disabled'});
+  if(process.argv.includes('--workflows')){
+    const { verifyWorkflows }=await import('./workspace-native.mjs');
+    await verifyWorkflows({page,panel,owner,api,action,until,ssh,docs,state,editor,out,pass,terminalEnvironment:created.environment.id,
+      background:async url=>{backgroundUrl=url;await begin('BACKGROUND');return until(()=>proofs.get('BACKGROUND'),'background tool receipts');}});
+  }
   assert.deepEqual(evidence.pageErrors,[]);evidence.status='passed';
 } catch(error) {
   evidence.status='failed';evidence.error=error.stack;process.exitCode=1;console.error(error.message);

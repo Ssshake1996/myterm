@@ -7,7 +7,7 @@ description: Discover, open and reuse visible local CMD, PowerShell and WSL term
 
 For MML device commands over SSH or Telnet, select `commandMode: "mml"` and load **remote-ops-mml** for response rules, paging and return codes. Apply changes to a new terminal connection.
 
-For RESTful/API environments use **remote-ops-api** and `remote_api_environment_list/save/delete`. API environments require baseUrl, not SSH host/username fields. Their IDs are distinct; sshEnvironmentId links the API configuration to an existing SSH environment without sharing credentials. Use `remote_api_login/request/records` for visible API execution rather than terminal tools.
+For RESTful/API environments use **remote-ops-api** and `remote_api_environment_list/save/delete`. API environments require baseUrl, not SSH host/username fields. Their IDs are distinct; sshEnvironmentId links the API configuration to an existing SSH, Telnet or Serial terminal environment without sharing credentials. Use `remote_api_login/request/records` for visible API execution rather than terminal tools.
 
 Use the installed `remote_environment_*` tools for the user's requested configuration changes. If the user explicitly supplies a username/password in the conversation for an environment, pass them directly to create/update; do not redirect them to the GUI. The plugin saves the password through DSH credentials and stores only its reference in the environment. GUI entry remains an option. Saved environments are shared within this DSH home. Remote terminal connections belong to conversations.
 
@@ -167,3 +167,9 @@ Open once with `remote_terminal_open`, retain its exact `sessionId`, then inspec
 Use `remote_terminal_send/read/script` for visible device commands and `remote_terminal_input` for keys. Telnet has no independent exec channel, SFTP, SSH host fingerprint or reliable process exit code. Inspect actual device results; a matched shell prompt and `inferred_idle` are not success evidence. The connection is unencrypted. Automatic password echoes are redacted before readable output/logs; arbitrary device output/manual input may still contain sensitive data.
 
 Use `remote_terminal_logs` and `remote_terminal_log_export` to export Telnet logs, including `all:true, format:"zip"` for the current conversation. Never rerun commands to recreate logs. Closing all remote tabs keeps local CMD and saved environments. A compatible hot reload retains live terminal objects; a full DSH restart requires reconnecting.
+
+## Finding environments and reviewing transfers (v0.22+)
+
+Space-separated terms match across group, name and endpoint in any order. In 环境, use 收藏, 最近 or 已连接 (API uses 已登录). 批量管理 → 收藏所选 has an undo for just the new favorites. Check the visible selection again after filtering. Clicking 切换 reuses an existing connection. Use actual IDs for tools. GUI favorites are local preferences.
+
+In 文件, click 已选 to review items hidden by filters. Verify direction and remove unwanted items before copying. The GUI can stop, skip, auto-rename duplicate files or overwrite on confirmation. Direct tools retain their own overwrite options. Never infer overwrite consent from a selection. Check item results before retrying.

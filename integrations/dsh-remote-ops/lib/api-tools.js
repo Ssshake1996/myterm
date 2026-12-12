@@ -16,7 +16,7 @@ const authFields={
   cookieName:str('Required session cookie name; empty accepts any cookie'),csrfCookie:str('Cookie whose value goes into the CSRF header'),csrfHeader:str('Outgoing CSRF header (default x-csrf-token)'),successPointer:str('Optional JSON Pointer to login success flag'),successValue:{oneOf:[{type:'string'},{type:'boolean'},{type:'number'}]},
 };
 export const API_ENVIRONMENT_FIELDS={
-  name:str('Environment name, unique inside its group'),group:str('Group; default default'),baseUrl:str('Absolute HTTP(S) base URL, including API prefix, without credentials/query'),sshEnvironmentId:str('Optional existing SSH environment ID for the same device; no automatic SSH credential sharing'),
+  name:str('Environment name, unique inside its group'),group:str('Group; default default'),baseUrl:str('Absolute HTTP(S) base URL, including API prefix, without credentials/query'),sshEnvironmentId:str('Existing terminal environment ID (SSH, TELNET or SERIAL) for the same device; no credential sharing'),portPathTemplate:str('Optional GUI-only GET draft template e.g. /interfaces/{port}. Requires sshEnvironmentId and a single {port}. Clear with an empty string.'),
   headers:dict('Non-secret common headers'),headerRefs:dict('Header name to existing DSH credential reference, e.g. X-Api-Key'),timeoutMs:{type:'integer',description:'100–120000 milliseconds; default 30000'},caPem:str('Optional trusted CA PEM; normal TLS validation is always enabled'),auth:obj(optional(authFields)),
 };
 const environment=str('Exact API environment ID returned by remote_api_environment_list; never an SSH ID or a guessed name');

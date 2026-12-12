@@ -26,6 +26,26 @@ class RemoteOpsDesktop {
     static readonly string Sid = WindowsIdentity.GetCurrent().User.Value;
     static readonly int Session = Process.GetCurrentProcess().SessionId;
     static readonly string WorkerId = Guid.NewGuid().ToString("N");
+    // A window property is removed by Windows when the HWND dies, even if another
+    // window in the same process immediately reuses its handle, title and bounds.
+    static readonly string WindowProperty = "RemoteOps.Instance." + WorkerId;
+    static int WindowSequence;
+    static readonly HashSet<IntPtr> MarkedWindows = new HashSet<IntPtr>();
+    static IntPtr MarkWindow(IntPtr window) {
+        var marker=GetProp(window,WindowProperty);
+        if(marker==IntPtr.Zero){
+            marker=new IntPtr(Interlocked.Increment(ref WindowSequence));
+            if(!SetProp(window,WindowProperty,marker))Fail("DESKTOP_WINDOW_IDENTITY","Cannot verify this window at the current privilege level");
+            if(MarkedWindows.Count>256)MarkedWindows.RemoveWhere(h=>!IsWindow(h));
+            MarkedWindows.Add(window);
+        }
+        return marker;
+    }
+    static void VerifyInstance(Snapshot snapshot) {
+        if(GetProp(snapshot.Window,WindowProperty)!=snapshot.Marker || ProcessId(snapshot.Window)!=snapshot.Pid)
+            Fail("DESKTOP_WINDOW_CHANGED","Window instance changed; select and observe the window again");
+    }
+
     static readonly object Gate = new object();
     static UIA3Automation Automation;
     static readonly Dictionary<string, Snapshot> Snapshots = new Dictionary<string, Snapshot>();
@@ -39,7 +59,7 @@ class RemoteOpsDesktop {
     static string EndpointPath(int session){return Path.Combine(Path.GetDirectoryName(typeof(RemoteOpsDesktop).Assembly.Location),"endpoint-"+session+".json");}
     static string FailurePath(int session){return Path.Combine(Path.GetDirectoryName(typeof(RemoteOpsDesktop).Assembly.Location),"startup-failure-"+session+".json");}
     class Receipt { public string Body; public object Result; }
-    class Snapshot { public DateTime At; public IntPtr Window; public RECT Rect; public uint LastInput; public Dictionary<string, AutomationElement> Elements = new Dictionary<string, AutomationElement>(); }
+    class Snapshot { public IntPtr Marker; public int Pid; public DateTime At; public IntPtr Window; public RECT Rect; public uint LastInput; public Dictionary<string, AutomationElement> Elements = new Dictionary<string, AutomationElement>(); }
     class DesktopException : Exception { public string Code; public DesktopException(string code, string message) : base(message) { Code = code; } }
     static void Fail(string code, string text) { throw new DesktopException(code, text); }
     static string Text(IDictionary<string,object> a, string key, string fallback = "") { object v; return a.TryGetValue(key,out v) && v != null ? Convert.ToString(v) : fallback; }
@@ -50,6 +70,7 @@ class RemoteOpsDesktop {
     static void Write(object value) { using(var output=new StreamWriter(Console.OpenStandardOutput(),new UTF8Encoding(false))) { output.WriteLine(Json.Serialize(value)); output.Flush(); } }
 
     [MTAThread] static int Main(string[] args) {
+        AppDomain.CurrentDomain.ProcessExit += (sender,e)=>{lock(Gate){foreach(var h in MarkedWindows)RemoveProp(h,WindowProperty);}};
         try {
             SetProcessDpiAwarenessContext(new IntPtr(-4));
             if(args.Length==0 || args[0]=="probe") { Write(Probe()); return 0; }
@@ -171,7 +192,7 @@ class RemoteOpsDesktop {
         var windows=new List<object>();EnumWindows((h,l)=>{if(IsWindowVisible(h)&&InSession(h)&&Title(h).Length>0)windows.Add(new {windowId=h.ToInt64().ToString(),title=Title(h),pid=ProcessId(h)});return windows.Count<80;},IntPtr.Zero);
         if(windows.Count==0||Text(args,"listOnly")=="True"||Text(args,"listOnly")=="true")return new {windows=windows,elements=new object[0],screenshot=(object)null,interactive=true};
         IntPtr hWnd=Window(args);RECT rect;GetWindowRect(hWnd,out rect);if(IsIconic(hWnd))Fail("DESKTOP_WINDOW_MINIMIZED","Restore this window to inspect its visible content");
-        var snapshot=new Snapshot{Window=hWnd,Rect=rect,At=DateTime.UtcNow,LastInput=LastInput()};var elements=new List<object>();var masks=new List<Rectangle>();string id=Guid.NewGuid().ToString("N");
+        var snapshot=new Snapshot{Window=hWnd,Marker=MarkWindow(hWnd),Pid=ProcessId(hWnd),Rect=rect,At=DateTime.UtcNow,LastInput=LastInput()};var elements=new List<object>();var masks=new List<Rectangle>();string id=Guid.NewGuid().ToString("N");
         var root=Automation.FromHandle(hWnd);var queue=new Queue<Tuple<AutomationElement,int>>();queue.Enqueue(Tuple.Create(root,0));
         while(queue.Count>0&&elements.Count<350&&DateTime.UtcNow-snapshot.At<TimeSpan.FromSeconds(6)){var item=queue.Dequeue();var e=item.Item1;try{
             string key="e"+(elements.Count+1);snapshot.Elements[key]=e;bool password=e.Properties.IsPassword.ValueOrDefault;var bounds=e.Properties.BoundingRectangle.ValueOrDefault;
@@ -183,13 +204,18 @@ class RemoteOpsDesktop {
         foreach(var old in Snapshots.Where(x=>DateTime.UtcNow-x.Value.At>TimeSpan.FromSeconds(45)).Select(x=>x.Key).ToArray())Snapshots.Remove(old);
         while(Snapshots.Count>=16)Snapshots.Remove(Snapshots.OrderBy(x=>x.Value.At).First().Key);Snapshots[id]=snapshot;
         object image=null;string captureError=null;try{image=Capture(hWnd,rect,masks);}catch(Exception error){captureError=error.Message;}
+        VerifyInstance(snapshot);
         RECT after;GetWindowRect(hWnd,out after);if(!after.Equals(rect))Fail("DESKTOP_SNAPSHOT_STALE","Window moved while being observed; observe again");snapshot.At=DateTime.UtcNow;
-        return new {workerId=WorkerId,sessionId=Session,snapshotId=id,windowId=hWnd.ToInt64().ToString(),pid=ProcessId(hWnd),title=Title(hWnd),bounds=new{x=rect.Left,y=rect.Top,width=rect.Right-rect.Left,height=rect.Bottom-rect.Top},windows=windows,elements=elements,truncated=queue.Count>0,observedAt=snapshot.At.ToString("o"),screenshot=image,captureError=captureError,interactive=true};
+        return new {workerId=WorkerId,sessionId=Session,snapshotId=id,instanceId=WorkerId+"-"+snapshot.Marker.ToInt64().ToString(),windowId=hWnd.ToInt64().ToString(),pid=ProcessId(hWnd),title=Title(hWnd),bounds=new{x=rect.Left,y=rect.Top,width=rect.Right-rect.Left,height=rect.Bottom-rect.Top},windows=windows,elements=elements,truncated=queue.Count>0,observedAt=snapshot.At.ToString("o"),screenshot=image,captureError=captureError,interactive=true};
     }
     static string Limit(string value,int length){return value==null?"":value.Substring(0,Math.Min(length,value.Length));}
     static object Act(Dictionary<string,object> args) {
         Snapshot snap;if(!Snapshots.TryGetValue(Text(args,"snapshotId"),out snap)||DateTime.UtcNow-snap.At>TimeSpan.FromSeconds(45))Fail("DESKTOP_SNAPSHOT_STALE","Observe the current window again");
         if(!IsWindow(snap.Window)||!InSession(snap.Window))Fail("DESKTOP_WINDOW_NOT_FOUND","Window no longer exists in this session");
+        VerifyInstance(snap);
+        string expected=Text(args,"expectedInstanceId");
+        if(expected.Length>0&&(expected!=WorkerId+"-"+snap.Marker.ToInt64().ToString()||DateTime.UtcNow-snap.At>TimeSpan.FromSeconds(10)))
+            Fail("DESKTOP_SNAPSHOT_STALE","Confirm a recent snapshot of this window before sending input");
         var step=Obj(args.ContainsKey("step")?args["step"]:null);string action=Text(step,"action"),reference=Text(step,"ref");AutomationElement e=null;
         if(reference.Length>0&&!snap.Elements.TryGetValue(reference,out e))Fail("DESKTOP_ELEMENT_NOT_FOUND","Element reference is not in this snapshot");
         if(e!=null&&(!e.Properties.IsEnabled.ValueOrDefault||e.Properties.IsOffscreen.ValueOrDefault))Fail("DESKTOP_ELEMENT_UNAVAILABLE","Element is disabled or not visible; observe again");
@@ -246,6 +272,9 @@ class RemoteOpsDesktop {
     [DllImport("wtsapi32.dll",CharSet=CharSet.Unicode)]static extern bool WTSQuerySessionInformation(IntPtr h,int session,int type,out IntPtr buffer,out int bytes);
     [DllImport("wtsapi32.dll")]static extern void WTSFreeMemory(IntPtr p);
     [DllImport("user32.dll")]static extern bool EnumWindows(EnumWindowProc callback,IntPtr param);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr GetProp(IntPtr h,string key);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern bool SetProp(IntPtr h,string key,IntPtr value);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr RemoveProp(IntPtr h,string key);
     [DllImport("user32.dll")]static extern bool IsWindow(IntPtr h);
     [DllImport("user32.dll")]static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")]static extern bool IsIconic(IntPtr h);

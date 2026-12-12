@@ -7,6 +7,15 @@ import {releaseBrowserPointer} from './browser-view.js';
 import {clearTargetHighlight, showTargetHighlight} from './browser-highlight.js';
 
 const finished = job => !job || ["completed", "failed", "unknown", "stopped"].includes(job.status);
+// A bounded, passive receipt per live background page. Never retain typed data or result text.
+const backgroundActivity=new WeakMap();
+function noteActivity(record,pageId,action,result) {
+  const page=record.pages.get(pageId);
+  if(!page || pageId===record.activePageId)return;
+  const prior=backgroundActivity.get(page);
+  backgroundActivity.set(page,{action,result,count:(prior?.count??0)+1,at:Date.now()});
+}
+
 export class BrowserSessions {
   executeObservedStep(record,job,step,begin){return executeObservedStep(this,record,job,step,begin);}
   observeSnapshot(owner,id,pageId,image){const record=this.session(owner,id);return observeBrowser(this,record,pageId??record.activePageId,image);}
@@ -130,7 +139,9 @@ export class BrowserSessions {
         await this.prepareNavigationViewport(record, page, url);
         await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await this.recordings.end(record, handle, 'completed');
+        noteActivity(record,pageId,'goto','completed');
       } catch (error) {
+        noteActivity(record,pageId,'goto','unknown');
         await this.recordings.end(record, handle, 'unknown', { code: error.code ?? 'BROWSER_NAVIGATION_FAILED' });
         throw error;
       }
@@ -141,7 +152,7 @@ export class BrowserSessions {
   }
   publicSession(record) {
     return { id: record.id, siteId: record.site.id, name: record.site.name, display:record.display??'window', viewport:record.viewport??{mode:'desktop',width:1024,height:768}, temporary:!!record.site.temporary, revision:record.revision??0, closed: record.closed, holder: "shared", activePageId: record.activePageId ?? null,
-      pages: [...record.pages].map(([id, page]) => ({ id, url: displayUrl(page.url()), title:this.redact(record,record.pageTitles?.get(id)??'').slice(0,120), active: id === record.activePageId })),
+      pages: [...record.pages].map(([id, page]) => ({ id, url: displayUrl(page.url()), title:this.redact(record,record.pageTitles?.get(id)??'').slice(0,120), active: id === record.activePageId, ...(id!==record.activePageId && backgroundActivity.has(page)?{activity:backgroundActivity.get(page)}:{}) })),
       job: record.job ? this.publicJob(record, record.job) : null, history: record.history.slice(-15), notice: record.notice ?? "",
       dialog: record.dialog ? { type: record.dialog.type(), message: this.redact(record, record.dialog.message()).slice(0, 1000) } : null,
       screenshotAt: record.screenshot?.at ?? null, recording:this.recordings.summary(record) };
@@ -261,9 +272,12 @@ export class BrowserSessions {
           };
           const result = await executeBrowserStep(this, record, job, step, begin);
           await this.recordings.end(record,handle,'completed',{completion:result.completion,pageId:result.pageId});
+          if(job.actor==='agent')noteActivity(record,job.pageId,step.action,result.completion??'completed');
           job.results.push({ index: job.index + 1, ...result, durationMs: Date.now() - started }); job.index++;
           if (job.single) { job.single = false; job.paused = true; }
-        } catch(error){await this.recordings.end(record,handle,job.effectStarted?'unknown':job.stop?'cancelled':'failed',{code:error.code??'BROWSER_OPERATION_FAILED'});throw error;}
+        } catch(error){
+          if(job.actor==='agent')noteActivity(record,job.pageId,job.steps[job.index].action,job.effectStarted?'unknown':job.stop?'cancelled':'failed');
+          await this.recordings.end(record,handle,job.effectStarted?'unknown':job.stop?'cancelled':'failed',{code:error.code??'BROWSER_OPERATION_FAILED'});throw error;}
         finally { job.inFlight = false; duration += Date.now() - started; }
         if (duration > 300000) throw browserError("BROWSER_FLOW_TIMEOUT", "The flow reached its five-minute active execution limit");
       }
@@ -313,6 +327,7 @@ export class BrowserSessions {
     else if (action === "select-page") {
       if (!record.pages.has(value)) throw browserError("BROWSER_PAGE_INVALID", "The page is no longer open");
       record.activePageId = value;
+      backgroundActivity.delete(record.pages.get(value));
     } else if (["dialog-accept", "dialog-dismiss"].includes(action)) {
       if (!record.dialog) throw browserError("BROWSER_DIALOG_MISSING", "No browser dialog is pending");
       await record.dialog[action === "dialog-accept" ? "accept" : "dismiss"](); record.dialog = undefined;

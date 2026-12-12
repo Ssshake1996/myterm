@@ -157,3 +157,9 @@ $savedFile = Get-Item -LiteralPath $path
 在 Windows 执行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop.ps1`，从固定版本、固定 SHA256 的 NuGet 包构建原生执行器。可以通过 `REMOTE_OPS_NUGET_SOURCE` 指定兼容 flat-container 的内部源。依赖与许可证均包含在插件 tgz 中，普通用户无需执行构建。
 
 `npm run check` 运行回归门禁；`node test/desktop-live.mjs` 打开独立测试应用，验证真实 UIA、截图、中文输入、鼠标键盘及实际保存文件。`DESKTOP_SSH=1` 配合 `WINDOWS_OPENSSH_BIN` 使用隔离的真实 Windows OpenSSH。具体系统及 DSH 验收结果见仓库相应版本的测试记录。
+
+## 核对窗口和未发送文字
+
+窗口列表同时显示标题、PID 和窗口句柄。输入区的临时草稿按桌面连接、执行器与窗口实例隔离，切回原窗口可继续编辑。关闭重开同名应用时，新窗口输入区为空。确认目标后，按 PID、窗口句柄和编辑时间选择草稿来源，再点「取回草稿，不发送」，核对文字再手动发送。
+
+画面超过 10 秒或检测到目标变化时，点「重新获取并确认窗口」。如重新获取时窗口再次变化，须重新核对。确认操作不会重放上次的坐标、按键或文字。若执行器权限不足，无法确认实例，请在同一交互用户权限下使用目标程序。

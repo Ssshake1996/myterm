@@ -46,3 +46,7 @@ Human copy/paste is available directly in the visible terminal: select output an
 - Each package accepts at most 32 logs / 32 MiB of raw output. If the requested selection is larger, split the listed IDs into smaller packages. An export freezes the current buffers; later output requires a new export.
 - ANSI/control sequences are cleaned. Progress carriage returns become lines; the transcript is not a replay of `vim`, `top` or other full-screen applications. Timestamps describe capture/export ranges, not proven per-command start/end times.
 - This covers visible SSH/Telnet/local terminals. Independent `remote_command_execute` results and browser activity are separate surfaces. A live shell, silence, or text that says "success" does not prove a command's exit status; log completion remains unknown.
+
+## Finding a result in the GUI (v0.22+)
+
+When tabs overflow, use the numeric session list, filter by address, name or status and select the live session. Right-click or Shift+F10 opens pin and session actions. Search jumps to the first matching line. Enter, Shift+Enter and 命中清单 move between results. Esc restores the prior reading position if retained. Search is per stream and limited to buffered output. Use log tools for retained history beyond it. A matched `port-084` may offer a linked API GET draft. It sends nothing until the user clicks Send.

@@ -1,6 +1,15 @@
 // Shared, local UI state for SSH and API environment management.
 export function createEnvironmentManager(React) {
   const { createElement: h, useEffect, useRef, useState } = React;
+  function readIds(key) {
+    try {
+      const ids = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [];
+    } catch { return []; }
+  }
+  function writeIds(key, ids) {
+    try { localStorage.setItem(key, JSON.stringify(ids)); } catch { /* Keep the in-memory list. */ }
+  }
   const style = `
     .dsh-remote-ops__environmentManager{container-type:inline-size;position:relative;min-width:0;color:var(--ro-text);font-size:13px}
     .dsh-remote-ops__environmentTop{display:flex;align-items:center;gap:8px;margin-bottom:14px}
@@ -52,9 +61,15 @@ export function createEnvironmentManager(React) {
     .dsh-remote-ops__environmentDrawer .dsh-remote-ops__environmentMobileGroup{position:sticky;top:30px;z-index:2;background:var(--ro-bg);padding-bottom:8px;margin-bottom:0}
     .dsh-remote-ops__environmentDrawer .dsh-remote-ops__environmentColumns{min-height:0}
     .dsh-remote-ops__environmentDrawer .dsh-remote-ops__environmentMeta{font-size:12px;font-variant-numeric:tabular-nums}
+    .dsh-remote-ops__envFilter{display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:5px 0}
+    .dsh-remote-ops__envFilter button{padding:3px 8px;font-size:12px;border-color:transparent;background:transparent;min-height:28px}
+    .dsh-remote-ops__envFilter button[aria-pressed=true]{background:color-mix(in srgb,var(--ro-accent) 10%,var(--ro-bg));color:var(--ro-accent);font-weight:600}
+    .dsh-remote-ops__environmentRow .dsh-remote-ops__star{font-size:17px;min-width:26px;line-height:1;padding:3px;background:none;border:0}
+    .dsh-remote-ops__star[aria-pressed=true]{color:var(--ro-accent)}
+    .dsh-remote-ops__environmentBatch{flex-wrap:wrap}
     @media(pointer:coarse){.dsh-remote-ops__environmentManager button{min-height:40px}.dsh-remote-ops__environmentManager input,.dsh-remote-ops__environmentManager select{font-size:16px}}
   `;
-  return function EnvironmentManager({ kind, environments, groups, search, onSearch, group, onGroup, busy, hidden, ask, onCreate, onCreateGroup, onRenameGroup, onDeleteGroup, onEdit, onPrimary, primaryLabel, primaryDisabled, onTest, extraActions, onDelete, describe, renderDetails }) {
+  return function EnvironmentManager({ kind, environments, groups, search, onSearch, group, onGroup, busy, hidden, ask, onCreate, onCreateGroup, onRenameGroup, onDeleteGroup, onEdit, onPrimary, primaryLabel, primaryDisabled, onTest, extraActions, onDelete, describe, renderDetails, isActive, recentId }) {
     const [batch, setBatch] = useState(false), [selected, setSelected] = useState([]), [pending, setPending] = useState(false);
     const [menu, setMenu] = useState(null), [notice, setNotice] = useState('');
     const groupListId = React.useId();
@@ -68,29 +83,58 @@ export function createEnvironmentManager(React) {
     const [searchCollapsed, setSearchCollapsed] = useState([]);
     const root = useRef(null), trigger = useRef(null), alive = useRef(true), deleting = useRef(false);
     const title = kind === 'ssh' ? '终端环境' : 'API', locked = busy || pending;
+    const favKey = 'remote-ops.favorites.' + kind, recentKey = 'remote-ops.recent.' + kind;
+    const [favorites, setFavorites] = useState(() => readIds(favKey));
+    const [recent, setRecent] = useState(() => readIds(recentKey));
+    const [undo, setUndo] = useState([]);
+    const [filter, setFilter] = useState('all');
+    const updateFavorites = (ids, added = []) => {
+      setFavorites(ids); writeIds(favKey, ids); setUndo(added);
+    };
+    useEffect(() => {
+      if (!recentId) return;
+      const next = [recentId, ...recent.filter(id => id !== recentId)].slice(0, 15);
+      setRecent(next); writeIds(recentKey, next);
+    }, [recentId]);
+    const favoriteBatch = () => {
+      const additions = visible.map(env => env.id).filter(id => selected.includes(id) && !favorites.includes(id));
+      updateFavorites([...favorites, ...additions], additions);
+      setNotice(additions.length ? '已新增 ' + additions.length + ' 个收藏' : '所选环境均已收藏');
+      setBatch(false); setSelected([]);
+    };
     const query = search.trim().toLowerCase();
-    const collapsed = query ? searchCollapsed : savedCollapsed;
-    const sections = new Map((group ? [group] : groups).map(name => [name, []]));
+    const words = query.split(/\s+/);
+    const filtering = query || filter !== 'all';
+    const collapsed = filtering ? searchCollapsed : savedCollapsed;
+    const sections = new Map((filter === 'recent' ? [] : group ? [group] : groups).map(name => [name, []]));
     const visible = [];
-    for (const env of environments) {
+    const ordered = filter === 'recent' ? recent.map(id => environments.find(env => env.id === id)).filter(Boolean) : environments;
+    for (const env of ordered) {
+      if (filter === 'favorites' && !favorites.includes(env.id)) continue;
+      if (filter === 'active' && !isActive?.(env)) continue;
       const name = env.group || 'default';
       if (group && name !== group) continue;
-      if (query && ![env.name, name, describe(env)].join(' ').toLowerCase().includes(query)) continue;
+      const fields = [env.name, name, describe(env)].join(' ').toLowerCase();
+      if (query && !words.every(word => fields.includes(word))) continue;
       if (!sections.has(name)) sections.set(name, []);
       sections.get(name).push(env);
       if (!collapsed.includes(name)) visible.push(env);
     }
-    const shownGroups = [...sections].filter(([, items]) => !query || items.length);
+    const shownGroups = [...sections].filter(([, items]) => !filtering || items.length);
     const visibleKeys = visible.map(env => env.id).join('\n');
     const toggleGroup = name => {
       const next = collapsed.includes(name) ? collapsed.filter(item => item !== name) : [...collapsed, name];
-      if (query) { setSearchCollapsed(next); return; }
+      if (filtering) { setSearchCollapsed(next); return; }
       setSavedCollapsed(next);
       try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Storage is optional. */ }
     };
     useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-    useEffect(() => { setMenu(null); setSelected([]); setSearchCollapsed([]); if (hidden) setBatch(false); }, [search, group, hidden]);
-    useEffect(() => { setSelected(ids => { const next = ids.filter(id => visible.some(env => env.id === id)); return next.length === ids.length ? ids : next; }); }, [visibleKeys]);
+    useEffect(() => { setMenu(null); setSearchCollapsed([]); if (hidden) { setBatch(false); setSelected([]); } }, [search, group, hidden, filter]);
+    useEffect(() => {
+      const allowed=new Set(visible.map(env=>env.id));
+      const next=selected.filter(id=>allowed.has(id));
+      if(next.length!==selected.length){setSelected(next);setNotice('已取消 '+(selected.length-next.length)+' 个不在当前结果中的选择');}
+    }, [visibleKeys]);
     useEffect(() => { if (group && !groups.includes(group)) onGroup(''); }, [group, groups.join('\n')]);
     const dismiss = (focus = false) => { setMenu(null); if (focus) trigger.current?.focus(); };
     useEffect(() => {
@@ -136,18 +180,25 @@ export function createEnvironmentManager(React) {
       batch ? h('input', { type: 'checkbox', 'aria-label': '选择环境 ' + env.name, checked: selected.includes(env.id), disabled: locked, onChange: e => setSelected(ids => e.target.checked ? [...ids, env.id] : ids.filter(id => id !== env.id)) }) : null,
       h('div', null, h('div', { className: 'dsh-remote-ops__envName dsh-remote-ops__environmentName', title: env.name }, kind === 'ssh' ? h('span', { className: 'dsh-remote-ops__dot', 'data-connected': !!env.connectionCount, 'aria-hidden': true }) : null, h('span', null, env.name)), h('small', { className: 'dsh-remote-ops__environmentMeta', title: describe(env) }, describe(env))),
       !batch ? h('div', { className: 'dsh-remote-ops__environmentActions' },
-        h('button', { type: 'button', disabled: locked || primaryDisabled?.(env), onClick: () => onPrimary(env) }, primaryLabel),
+        h('button', { type: 'button', className: 'dsh-remote-ops__star', disabled: locked, 'aria-pressed': favorites.includes(env.id),
+          'aria-label': '收藏 ' + env.name, title: favorites.includes(env.id) ? '取消收藏' : '收藏',
+          onClick: () => updateFavorites(favorites.includes(env.id) ? favorites.filter(id => id !== env.id) : [...favorites, env.id]) }, favorites.includes(env.id) ? '★' : '☆'),
+        h('button', { type: 'button', disabled: locked || primaryDisabled?.(env), onClick: () => onPrimary(env) }, kind === 'ssh' && isActive?.(env) ? '切换' : primaryLabel),
         h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', 'aria-label': '更多环境操作 ' + env.name, 'aria-expanded': menu?.key === env.id, disabled: locked, onClick: e => showMenu(e, env.id, [{ label: '编辑', run: () => onEdit(env) }, ...(onTest ? [{ label: '测试连接', run: () => onTest(env) }] : []), ...(extraActions?.(env) ?? []), { label: '删除环境', danger: true, run: () => void remove([env]) }]) }, '⋯')) : null,
       !batch && renderDetails ? renderDetails(env) : null);
     return h('section', { className: 'dsh-remote-ops__environmentManager', 'aria-label': title + ' 环境管理列表', ref: root, hidden },
       h('style', null, style),
       h('div', { className: 'dsh-remote-ops__environmentTop' }, h('input', { type: 'search', 'aria-label': '搜索 ' + title + ' 环境', placeholder: '搜索名称、分组或地址', value: search, disabled: pending, onChange: e => onSearch(e.target.value) }), h('button', { type: 'button', className: 'dsh-remote-ops__primaryAction', disabled: locked, onClick: () => onCreate(group) }, kind === 'ssh' ? '+ 环境' : '新建 API 环境')),
+      h('div', { className: 'dsh-remote-ops__envFilter', role: 'group', 'aria-label': '环境快捷筛选' },
+        [['all','全部'], ['favorites','收藏'], ['recent','最近'], ['active',kind === 'ssh' ? '已连接' : '已登录']].map(([value,label]) =>
+          h('button', { key:value, type:'button', disabled:locked, 'aria-pressed':filter===value, onClick:()=>setFilter(value) }, label)),
+        undo.length ? h('button', {type:'button', onClick:()=>{ updateFavorites(favorites.filter(id => !undo.includes(id))); setNotice('已撤销本次收藏'); }}, '撤销收藏') : null),
       h('div', { className: 'dsh-remote-ops__environmentMobileGroup' }, h('select', { 'aria-label': title + ' 环境分组', value: group, disabled: locked, onChange: e => selectGroup(e.target.value) }, h('option', { value: '' }, '全部分组'), groups.map(name => h('option', { key: name, value: name }, name))), createGroup),
       h('div', { className: 'dsh-remote-ops__environmentColumns' },
         h('nav', { className: 'dsh-remote-ops__environmentGroups', 'aria-label': title + ' 分组' }, ['', ...groups].map(name => h('button', { type: 'button', key: name, 'aria-label': '筛选分组 ' + (name || '全部分组'), 'aria-pressed': group === name, disabled: locked, onClick: () => selectGroup(name) }, h('span', null, name || '全部分组'), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, environments.filter(env => !name || env.group === name).length))), createGroup),
         h('div', { className: 'dsh-remote-ops__environmentList' },
           h('div', { className: 'dsh-remote-ops__environmentListHead' }, h('strong', null, group || '全部环境'), groupEntries.length ? h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', 'aria-label': '分组操作 ' + group, 'aria-expanded': menu?.key === 'group', disabled: locked, onClick: e => showMenu(e, 'group', groupEntries, environments.some(env => env.group === group) ? '分组内仍有环境，仅空分组可删除。' : '') }, '⋯') : null, h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', disabled: locked, onClick: () => { setBatch(!batch); setSelected([]); setNotice(''); dismiss(); } }, batch ? '完成' : '批量管理')),
-          batch ? h('div', { className: 'dsh-remote-ops__environmentBatch' }, h('label', null, h('input', { type: 'checkbox', 'aria-label': '选择当前结果', disabled: locked || !visible.length, checked: !!visible.length && visible.every(env => selected.includes(env.id)), onChange: e => setSelected(e.target.checked ? visible.map(env => env.id) : []) }), '已选 ' + selected.length), h('button', { type: 'button', className: 'dsh-remote-ops__dangerAction', disabled: locked || !selected.length, onClick: () => void remove(visible.filter(env => selected.includes(env.id))) }, pending ? '删除中…' : `删除所选（${selected.length}）`)) : null,
+          batch ? h('div', { className: 'dsh-remote-ops__environmentBatch' }, h('label', null, h('input', { type: 'checkbox', 'aria-label': '选择当前结果', disabled: locked || !visible.length, checked: !!visible.length && visible.every(env => selected.includes(env.id)), onChange: e => setSelected(e.target.checked ? visible.map(env => env.id) : []) }), '已选 ' + selected.length), h('button', { type:'button', disabled:locked || !selected.length, onClick:favoriteBatch }, '收藏所选'), h('button', { type: 'button', className: 'dsh-remote-ops__dangerAction', disabled: locked || !selected.length, onClick: () => void remove(visible.filter(env => selected.includes(env.id))) }, pending ? '删除中…' : `删除所选（${selected.length}）`)) : null,
           shownGroups.map(([name, items], index) => {
             const expanded = !collapsed.includes(name);
             const id = groupListId + '-group-' + index;
@@ -156,7 +207,7 @@ export function createEnvironmentManager(React) {
                 h('span', null, name), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, items.length)),
               h('div', { id, hidden: !expanded }, expanded && (items.length ? items.map(renderRow) : h('div', { className: 'dsh-remote-ops__environmentEmpty' }, '此分组还没有环境'))));
           }),
-          !shownGroups.length ? h('div', { className: 'dsh-remote-ops__environmentEmpty' }, query ? '没有匹配的环境' : '还没有环境，可点击上方新增。') : null,
+          !shownGroups.length ? h('div', { className: 'dsh-remote-ops__environmentEmpty' }, filtering ? '没有匹配的环境' : '还没有环境，可点击上方新增。', filtering ? h('button',{type:'button',onClick:()=>{onSearch('');onGroup('');setFilter('all');}},'清除筛选') : null) : null,
           notice ? h('div', { className: 'dsh-remote-ops__environmentNotice', role: 'status' }, notice) : null)),
       menu ? h('div', { className: 'dsh-remote-ops__environmentMenu', role: 'group', 'aria-label': '环境管理操作', style: { left: menu.left, top: menu.top } }, menu.entries.map(item => h('button', { type: 'button', key: item.label, className: item.danger ? 'dsh-remote-ops__dangerAction' : undefined, disabled: locked || item.disabled, onClick: () => { dismiss(true); void item.run(); } }, item.label)), menu.hint ? h('small', null, menu.hint) : null) : null);
   };

@@ -62,6 +62,12 @@ try {
     for(let i=0;i<20&&(await readFile(file,'utf8'))!=='键盘输入 Keyboard';i++)await new Promise(r=>setTimeout(r,50));
     assert.equal(await readFile(file,'utf8'),'键盘输入 Keyboard');
   });
+  await step('verify stable instance and reject mismatched GUI identity before a coordinate click',async()=>{
+    const next=await transport.call('observe',{pid:app.pid});
+    assert.ok(next.instanceId);
+    assert.equal(next.instanceId,snap.instanceId);
+    await assert.rejects(transport.call('act',{expectedInstanceId:'wrong',snapshotId:next.snapshotId,step:{action:'click',x:12,y:12},requestId:runId+'-invalid-instance'}),/DESKTOP_SNAPSHOT_STALE/);
+  });
   await step('reject worker identity changes before issuing effects',async()=>{await assert.rejects(transport.call('act',{workerId:'old-worker',snapshotId:snap.snapshotId,step:{action:'click',ref:'e1'},requestId:runId+'-worker'}),/DESKTOP_WORKER_CHANGED/);});
   await step('reject an invented element without input injection',async()=>{await assert.rejects(transport.call('act',{snapshotId:snap.snapshotId,step:{action:'click',ref:'missing'},requestId:runId+'-missing-test'}),/DESKTOP_ELEMENT/);});
 } catch(error){if(snap){await writeFile(join(out,'failed-snapshot.json'),JSON.stringify({...snap,screenshot:undefined},null,2));if(snap.screenshot?.data)await writeFile(join(out,'failed-window.jpg'),Buffer.from(snap.screenshot.data,'base64'));}evidence.errors.push(error.stack);process.exitCode=1;console.error(error.message);}

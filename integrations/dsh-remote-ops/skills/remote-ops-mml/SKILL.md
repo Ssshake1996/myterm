@@ -29,3 +29,7 @@ Example **test fixture query only**. Fill the returned IDs and offsets from the 
 ```
 
 For a custom device, `endPattern`, `codePattern`, `notificationPattern`, and `pagerPattern` use case-insensitive RE2 patterns. Capture group 1 of `codePattern` is compared exactly with `successCodes`. A configured literal `endPrompt` takes precedence over `endPattern` and can close a response without a newline. For Telnet, `telnet.lineEnding` governs submitted MML lines. Saving `mml:{}` restores the built-in rules on the next connection. Preserve existing settings when replacing the `mml` object.
+
+## Following a port alarm (v0.22+)
+
+Search retained terminal output for the alarm, then verify the device and the single port on the current line. For example `port-084` maps to decimal 84. A configured `sshEnvironmentId` and `portPathTemplate` allow a GUI GET draft. Check the real endpoint and select a specific mapping. Without a mapping copy the line. See remote-ops-api. Neither a match nor a draft authorizes a device request.

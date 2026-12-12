@@ -16,7 +16,7 @@ In **环境 → API**, filter by group or search, then choose **使用** to sele
 ## Fast path
 
 1. `remote_api_environment_list {}`. Pick the exact API environment ID, base URL and group. Do not invent IDs or use an SSH environment ID as the API ID.
-2. If the environment is missing, `remote_api_environment_save` with name, baseUrl and auth. For edits, pass id and only the changed fields. Omitted/null fields keep values; `{}` clears headers/headerRefs/extraBody; empty string clears optional text. No SSH fields are required. Optional sshEnvironmentId links an existing SSH target for the same device but does not share credentials automatically.
+2. If the environment is missing, `remote_api_environment_save` with name, baseUrl and auth. For edits, pass id and only the changed fields. Omitted/null fields keep values; `{}` clears headers/headerRefs/extraBody; empty string clears optional text. No SSH fields are required. Optional sshEnvironmentId links the exact existing SSH, Telnet or Serial environment for the same device. Credentials remain separate.
 3. When auth.mode is token/cookie and the current conversation has no login session, `remote_api_login {environment, requestId}`. Check state=completed. A 200 response alone is insufficient: the configured token/cookie must be found. The tool never returns the password or token.
 4. `remote_api_request {environment, requestId, method, path, body?}`. Check **state, httpStatus and response.body**. HTTP 2xx only means HTTP success; inspect the business API's success/error fields too.
 5. `remote_api_records {requestId}` retrieves full redacted details. With no requestId it lists this conversation's summaries, including UI requests. Use the same ID to inspect an ongoing or uncertain operation, not a new mutation.
@@ -78,3 +78,9 @@ Replace the environment ID with one actually returned by list. Use a path within
 - Login sessions and execution records are isolated by conversation and live only until DSH restarts. Configurations and credential references persist. Export JSON from the API pane before restart when records are needed.
 - Stopping the DSH conversation cancels waiting Agent requests; already dispatched requests cannot be rolled back. Closing/switching the plugin pane does not cancel requests. Humans and Agent may operate concurrently.
 - Login uses one POST returning Token/Cookie; renew an expired session with an explicit login. Obtain endpoints and field mappings from the system's API documentation or a user-provided contract.
+
+## Drafts and comparison (v0.22+)
+
+- For a user-confirmed terminal-to-API mapping, obtain the exact environment IDs from both lists. Set `sshEnvironmentId` and `portPathTemplate` with `remote_api_environment_save`. Use one literal `{port}` in a relative path such as `/interfaces/{port}`, without scheme, query, traversal or fragment. Verify the actual device endpoint first. Clear the template with an empty string when unlinking. No credentials transfer.
+- In the terminal, search for a line containing one port identifier such as `port-084`. Choose the linked endpoint to prepare a GET for 84. No mapping means copy only. If several endpoints match, verify device and URL explicitly. A changed connection or mapping requires a fresh check. For a draft-only request, do not call `remote_api_request`.
+- API → 记录 → 用作草稿 restores the original environment, method and redacted path. Query, per-request headers and body are cleared. 撤回草稿 works before editing or sending. 对比上次 uses stored responses only. Use `remote_api_records` to compare the prior successful complete JSON for the same environment, method and URL. Distinguish missing, null, false and zero. Do not replay a request to fill a gap.

@@ -72,7 +72,7 @@ export class TransferManager {
     const counts = { completed: 0, skipped: 0, failed: 0, pending: 0, running: 0 };
     for (const item of job.items ?? []) counts[item.status]++;
     return { id, source, target, names, status, bytes, files, skipped, current, startedAt, finishedAt, error, counts,
-      items: (job.items ?? []).slice(0, 200).map(({ name, type, status, error }) => ({ name, type, status, ...(error ? { error } : {}) })),
+      items: (job.items ?? []).slice(0, 200).map(({ name, type, status, error, savedAs }) => ({ name, type, status, ...(savedAs ? {savedAs} : {}), ...(error ? { error } : {}) })),
       itemsTruncated: (job.items?.length ?? 0) > 200, retryable: source.kind !== "browser" && ["failed", "cancelled"].includes(status) };
   }
   get(owner, id) { const job = this.jobs.get(id); if (!job || job.owner !== owner) throw failure("TRANSFER_NOT_FOUND", "No transfer for this session"); return job; }
@@ -138,7 +138,7 @@ export class TransferManager {
     const endpoint = value => value && ({ kind: value.kind, path: value.path || ".", ...(value.kind === "ssh" ? { environment: value.environment } : {}) });
     const source = endpoint(request.source), target = endpoint(request.target), conflict = request.conflict ?? "error";
     if (!owner || !source || !target || !["host", "ssh", "browser"].includes(source.kind) || !["host", "ssh"].includes(target.kind)) throw failure("TRANSFER_INVALID", "Source, target and session are required");
-    if (!["error", "skip", "overwrite"].includes(conflict)) throw failure("TRANSFER_INVALID", "Unknown conflict policy");
+    if (!["error", "skip", "overwrite", "rename"].includes(conflict)) throw failure("TRANSFER_INVALID", "Unknown conflict policy");
     const names = [...new Set((request.names ?? []).map(transferName))];
     const targetName = request.targetName ? transferName(request.targetName) : undefined;
     if (!names.length || names.length > 1000) throw failure("TRANSFER_INVALID", "Select between 1 and 1000 entries");
@@ -174,7 +174,8 @@ export class TransferManager {
         if (["completed", "skipped"].includes(item.status)) continue;
         current = item;
         signal.throwIfAborted();
-        const { from, to } = item;
+        const { from } = item;
+        let to = item.to;
         item.status = "running";
         const details = source ? await source.stat(from) : { type: "file" };
         if (!details || !["directory", "file"].includes(details.type)) throw failure("TRANSFER_TYPE_UNSUPPORTED", `Not a regular file or directory: ${from}`);
@@ -186,6 +187,22 @@ export class TransferManager {
           item.status = "completed"; continue;
         }
         if (exists && job.conflict === "skip") { job.skipped++; item.status = "skipped"; continue; }
+        if (exists && job.conflict === "rename") {
+          // Resolve at execution time. publish(..., false) still refuses a racing writer.
+          const slash = Math.max(to.lastIndexOf("/"), to.lastIndexOf("\\"));
+          let dot = to.lastIndexOf(".");
+          if (dot <= slash + 1) dot = to.length;
+          let suffix = 1;
+          for (; suffix <= 1000; suffix++) {
+            signal.throwIfAborted();
+            const candidate = to.slice(0,dot) + " (" + suffix + ")" + to.slice(dot);
+            if (job.items.some(entry => entry.to === candidate) || await target.stat(candidate)) continue;
+            to = candidate;
+            item.savedAs = item.name.slice(0, item.name.lastIndexOf("/") + 1) + to.slice(slash + 1);
+            break;
+          }
+          if (suffix > 1000) throw failure("TRANSFER_EXISTS","No available copy name");
+        }
         if (exists && job.conflict === "error") throw failure("TRANSFER_EXISTS", `Destination already exists: ${to}`);
         const temp = `${to}.remote-ops-${job.id}.part`;
         cleanups.push(temp);

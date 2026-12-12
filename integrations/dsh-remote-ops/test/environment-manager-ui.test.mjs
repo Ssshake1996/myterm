@@ -70,3 +70,20 @@ test('partial deletion reports its error and retains the failed exact ID even wh
   assert.match(notice.children.join(''), /request still running/);
   view.unmount();
 });
+
+test('environment search matches every token across fields, including reversed order, and undoes only new favorites', () => {
+  const view = mount({ environments: [
+    { id:'a', name:'GW-05', group:'one' }, { id:'b', name:'GW-06', group:'one' }
+  ] });
+  const rows = () => view.nodes().filter(n=>n.type==='article').map(n=>n.props['data-environment-row']);
+  for (const query of ['one GW-05', 'gw-05   ONE']) {
+    view.props.search=query; view.render(); assert.deepEqual(rows(), ['a']);
+  }
+  view.props.search=''; view.render();
+  view.field('收藏 GW-05').props.onClick(); view.render();
+  view.selectAll(); view.button('收藏所选').props.onClick(); view.render();
+  view.button('撤销收藏').props.onClick(); view.render();
+  view.button('收藏').props.onClick(); view.render();
+  assert.deepEqual(rows(), ['a']);
+  view.unmount();
+});

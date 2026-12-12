@@ -291,3 +291,20 @@ test('a failed screencast start is discarded so the next view request can recove
   await assert.rejects(w.frame('a',one.id,{}),/transient start failure/);
   const frame=await Promise.race([w.frame('a',one.id,{}),new Promise((_,reject)=>setTimeout(()=>reject(Error('view did not recover')),100))]);assert.ok(frame.data);
 });
+
+test('a background tab retains only a merged receipt and selecting it consumes the notification',async t=>{
+  const {w}=await fixture(t);
+  const a=await w.openUrl('a','https://device.test/first');
+  const b=await w.openUrl('a','https://device.test/second',{background:true});
+  const job=await w.run('a',a.id,[{action:'goto',url:'https://device.test/third'},{action:'goto',url:'https://device.test/last'}],{background:true,pageId:b.pageId});
+  await job.done;
+  const current=()=>w.snapshot('a').sessions.find(s=>s.id===a.id);
+  assert.equal(current().activePageId,a.activePageId);
+  const receipt=current().pages.filter(p=>p.activity);
+  assert.equal(receipt.length,1);
+  assert.equal(receipt[0].activity.count,3);
+  assert.deepEqual(Object.keys(receipt[0].activity).sort(),['action','at','count','result']);
+  await w.control('a',a.id,'select-page',b.pageId);
+  await w.control('a',a.id,'select-page',a.activePageId);
+  assert.equal(current().pages.some(p=>p.activity),false);
+});

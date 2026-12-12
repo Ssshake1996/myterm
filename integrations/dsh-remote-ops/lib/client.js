@@ -269,6 +269,7 @@ window.__ModuleLoader__.load({
 
       .dsh-remote-ops__webBrowser{padding:0;gap:0;overflow:hidden;scrollbar-gutter:auto}
       .dsh-remote-ops__webMain{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;overflow:hidden}
+      .dsh-remote-ops .ro-web-dot{display:block;width:7px;height:7px;border-radius:50%;background:var(--ro-accent);flex:none}.dsh-remote-ops .ro-web-chip{font-size:12px;margin-bottom:4px;padding:4px 6px;flex:none;color:var(--ro-accent);white-space:nowrap}
       .dsh-remote-ops__webPagesBar{display:flex;align-items:flex-end;flex:none;gap:5px;min-width:0;padding:5px 8px 0;background:color-mix(in srgb,var(--ro-accent) 11%,var(--ro-soft))}
       .dsh-remote-ops__webPages{display:flex;min-width:0;flex:0 1 auto;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
       .dsh-remote-ops__webTab{display:flex;align-items:center;position:relative;box-sizing:border-box;flex:0 1 178px;min-width:112px;max-width:200px;height:38px;padding:0 3px 0 6px;border:1px solid transparent;border-bottom:0;border-radius:11px 11px 0 0;color:var(--ro-muted)}
@@ -363,6 +364,23 @@ window.__ModuleLoader__.load({
       .dsh-remote-ops__environmentTrigger svg{width:15px;height:15px;flex:none}
       .dsh-remote-ops__terminalHead{min-height:43px;padding:5px 7px;gap:5px}
       @container(max-width:480px){.dsh-remote-ops__workspaceTabs>button>svg{display:none}.dsh-remote-ops__workspaceBar{padding-inline:5px;gap:3px}.dsh-remote-ops__workspaceTabs>button{min-width:0;padding-inline:8px}.dsh-remote-ops__terminalHead{gap:3px;padding-inline:4px}.dsh-remote-ops .dsh-remote-ops__environmentTrigger{padding-inline:6px;gap:4px}.dsh-remote-ops__terminalActions>button{width:25px;padding:3px}.dsh-remote-ops__terminalActions .dsh-remote-ops__operationMenu>summary{font-size:0;padding:3px}.dsh-remote-ops__terminalActions .dsh-remote-ops__operationMenu>summary svg{width:16px;height:16px}.dsh-remote-ops__terminalActions>button.dsh-remote-ops__closeAll{width:27px;padding:3px;font-size:0}.dsh-remote-ops__closeAll::after{content:'×';font-size:18px}.dsh-remote-ops__localLauncher>button{width:24px;min-width:24px}.dsh-remote-ops__localMenu>summary{width:18px;min-width:18px}.dsh-remote-ops__tabNavigation{min-width:60px}}
+      .dsh-remote-ops .ro-review{display:grid;gap:5px;max-height:32vh;overflow:auto}.dsh-remote-ops .ro-review>div{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere;border-top:1px solid var(--ro-border);padding-block:4px}.ro-review button{flex:none}.dsh-remote-ops .dsh-remote-ops__fileFilter>button{padding:4px 6px;font-size:12px;white-space:nowrap}
+      @container(max-width:480px){
+        .dsh-remote-ops__tabs .dsh-remote-ops__tab>button[role=tab]{padding-inline:4px;gap:3px}
+        .dsh-remote-ops__tabs .dsh-remote-ops__tabClose{min-width:22px;width:22px}
+        .dsh-remote-ops__tabName[data-compact]{font-size:0}
+        .dsh-remote-ops__tabName[data-compact]::after{content:attr(data-compact);font-size:12px}
+      }
+      .dsh-remote-ops .ro-session-count{display:flex;align-items:center;gap:2px;padding:4px;min-height:28px;flex:none;font-variant-numeric:tabular-nums}
+      .dsh-remote-ops :is(.ro-session-list,.ro-match-list,.ro-tab-actions){display:grid;grid-template-columns:minmax(0,1fr);gap:6px;overflow:auto;max-height:min(54vh,480px);overflow-wrap:anywhere}
+      .dsh-remote-ops .ro-session-row{display:flex;align-items:center;gap:4px}
+      .dsh-remote-ops .ro-session-row>[data-choose],.dsh-remote-ops .ro-match-list>button{display:grid;text-align:left;white-space:normal;overflow-wrap:anywhere;gap:4px;flex:1;min-width:0;height:auto;padding:8px}
+      .dsh-remote-ops :is(.ro-session-row,.ro-match-list,.ro-tab-actions) :is([aria-pressed=true],[aria-current=true]){border-color:var(--ro-accent);color:var(--ro-accent);background:color-mix(in srgb,var(--ro-accent) 8%,var(--ro-bg))}
+      .dsh-remote-ops .ro-find{flex-wrap:nowrap;gap:4px;padding:4px 6px}.dsh-remote-ops .ro-find>input{flex:1;min-width:0;width:0}.dsh-remote-ops .ro-find>button{padding-inline:6px;min-width:26px}
+      .dsh-remote-ops .ro-port{padding:3px 6px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px}
+      .dsh-remote-ops .dsh-remote-ops__output>[data-current-match=true]{background:#ffce52!important;color:#192436!important;outline:1px solid #c88e11;box-decoration-break:clone}
+      .dsh-remote-ops .dsh-remote-ops__output>[data-current-match=true] span{background:transparent!important;color:inherit!important}
+      @container(max-width:480px){.dsh-remote-ops__terminalHead .dsh-remote-ops__environmentTrigger svg{display:none}.dsh-remote-ops__terminalHead>.dsh-remote-ops__terminalActions{gap:2px}.dsh-remote-ops .ro-session-count{padding:3px;gap:0}.dsh-remote-ops__tabNavigation>.dsh-remote-ops__tabScroll{min-width:18px;width:18px;padding-inline:0}}
       .dsh-remote-ops__webBar{box-sizing:border-box;min-height:36px;padding:2px 8px}
       .dsh-remote-ops__environmentShade{position:absolute;inset:0;z-index:29;background:color-mix(in srgb,var(--ro-text) 10%,transparent)}
       .dsh-remote-ops__environmentDrawer{position:absolute;inset:0 auto 0 0;z-index:30;box-sizing:border-box;width:360px;max-width:100%;min-height:0;display:flex;flex-direction:column;background:var(--ro-bg);border-right:1px solid var(--ro-border);box-shadow:8px 0 24px #0002;animation:remote-ops-drawer-in .16s ease-out}
@@ -514,7 +532,7 @@ window.__ModuleLoader__.load({
     const refreshNotices = createRefreshNoticeGate((() => { try { return sessionStorage; } catch { return undefined; } })());
     const updateRecovery = createUpdateRecovery((() => { try { return sessionStorage; } catch { return undefined; } })());
     const requestErrorDetails = message => h(React.Fragment, null, h("strong", null, message.split("\n")[0]), h("details", null, h("summary", null, "错误详情"), h("div", { style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, message.split("\n").slice(1).join("\n") || message)));
-    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.21.0", update: { currentVersion: "0.21.0", latestVersion: "0.21.0", updateAvailable: false } };
+    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.22.0", update: { currentVersion: "0.22.0", latestVersion: "0.22.0", updateAvailable: false } };
     const terminalScreenModel = (value, rows = 40, columns = 160, options = {}) => {
       const source = String(value ?? "");
       let rendition = {};
@@ -1005,19 +1023,54 @@ window.__ModuleLoader__.load({
       if (last && last.session === input.session && last.sessionId === input.sessionId && last.streamId === input.streamId) last.text += input.text;
       else queue.push({ ...input });
     };
-    const useTerminalViewport = (outputRef, followRef, frameKey, text, module, quickOpen, quickHeight, fullScreen = false) => {
+    function readingPosition(node, follow) {
+      if (!node || follow) return { tail: true };
+      const rows = node.children;
+      const top = node.getBoundingClientRect().top;
+      let min = 0, max = rows.length;
+      while (min < max) {
+        const mid = Math.floor((min + max) / 2);
+        if (rows[mid].getBoundingClientRect().bottom <= top) min = mid + 1;
+        else max = mid;
+      }
+      return { row: min, offset: rows[min]?.getBoundingClientRect().top - top || 0, left: node.scrollLeft };
+    }
+    function restoreReadingPosition(node, position) {
+      if (position.tail) { node.scrollTop = node.scrollHeight; return; }
+      const row = node.children[position.row];
+      if (row) node.scrollTop += row.getBoundingClientRect().top - node.getBoundingClientRect().top - position.offset;
+      node.scrollLeft = position.left;
+    }
+    const useTerminalViewport = (outputRef, followRef, frameKey, text, module, quickOpen, quickHeight, fullScreen = false, searchRow, restore, searchRevision) => {
       const positions = useRef(new Map());
       useEffect(() => {
         const node = outputRef.current;
         if (!node || module === "sftp") return undefined;
-        const frame = window.requestAnimationFrame(() => { node.scrollTop = fullScreen ? 0 : followRef.current ? node.scrollHeight : positions.current.get(frameKey) ?? node.scrollTop; });
-        const observer = new ResizeObserver(() => { if (fullScreen) node.scrollTop = 0; else if (followRef.current) node.scrollTop = node.scrollHeight; });
+        const place = () => {
+          if (module !== "terminal" || node.hidden || node.clientHeight === 0) return;
+          if (restore?.current?.key === frameKey) {
+            const position = restore.current;
+            restore.current = null;
+            followRef.current = position.tail;
+            restoreReadingPosition(node, position);
+            positions.current.set(frameKey, node.scrollTop);
+          } else if (searchRow !== undefined) {
+            const hit = node.querySelector('[data-line="' + searchRow + '"]');
+            if (!hit) return;
+            followRef.current = false;
+            node.scrollTop += hit.getBoundingClientRect().top - node.getBoundingClientRect().top - (node.clientHeight - hit.offsetHeight) / 2;
+          } else {
+            node.scrollTop = fullScreen ? 0 : followRef.current ? node.scrollHeight : positions.current.get(frameKey) ?? node.scrollTop;
+          }
+        };
+        const frame = window.requestAnimationFrame(place);
+        const observer = new ResizeObserver(place);
         observer.observe(node);
         return () => {
           observer.disconnect();
           window.cancelAnimationFrame(frame);
         };
-      }, [frameKey, text, module, quickOpen, quickHeight, fullScreen]);
+      }, [frameKey, text, module, quickOpen, quickHeight, fullScreen, searchRow, restore, searchRevision]);
       return (node) => {
         // Capture while mounted: detached elements report scrollTop=0 during cleanup.
         positions.current.set(frameKey, node.scrollTop);
@@ -1159,6 +1212,11 @@ window.__ModuleLoader__.load({
       const [filters, setFilters] = useState(() => fileViews.get(sessionId)?.filters ?? ["", ""]), [fileSide, setFileSide] = useState(() => fileViews.get(sessionId)?.side ?? 0);
       const filtersRef = useRef(filters), sideRef = useRef(fileSide), taskSignature = useRef(""), selectionAnchor = useRef([null, null]); filtersRef.current = filters; sideRef.current = fileSide;
       const visibleEntries = useMemo(() => panes.map((pane, side) => sortedFileEntries(pane.entries, pane.sort).filter(item => item.name.toLowerCase().includes(filters[side].toLowerCase()))), [panes, filters]);
+      const [reviewSide,setReviewSide] = useState(null);
+      const hiddenNames=useMemo(()=>panes.map((pane,side)=>{
+        const shown=new Set(visibleEntries[side].map(entry=>entry.name));
+        return new Set(pane.selected.filter(name=>!shown.has(name)));
+      }),[panes,visibleEntries]);
       const [bookmarks, setBookmarks] = useState(saved.bookmarks);
       const [preview, setPreview] = useState(null), [preparing, setPreparing] = useState(false);
       const [conflict, setConflict] = useState("error");
@@ -1222,18 +1280,21 @@ window.__ModuleLoader__.load({
         document.addEventListener?.("visibilitychange", wake);
         void poll(); return () => { stopped = true; clearTimeout(timer); document.removeEventListener?.("visibilitychange", wake); };
       }, [invoke, sessionId, visible]);
-      const confirmOverwrite = async body => {
-        if (body.conflict !== "overwrite") return true;
+      const confirmOverwrite = async (body, side) => {
+        const hidden=side!=null && hiddenNames[side].size;
+        const sameName=side!=null && panes[1-side].entries.some(item=>body.names.includes(item.name));
+        if (body.conflict !== "overwrite" && !hidden && !sameName) return true;
         const value = await invoke({ ...body, action: "transfer-preview" });
         if (!alive.current) return false;
-        if (!value.conflictCount) return true;
-        return new Promise(resolve => { confirmation.current = resolve; setPreview({ ...value, source: body.source, target: body.target }); });
+        if (!value.conflictCount && !hidden) return true;
+        return new Promise(resolve => { confirmation.current = resolve; setPreview({ ...value, source: body.source, target: body.target, names:body.names, side, conflict:body.conflict }); });
       };
       const finishPreview = accept => { confirmation.current?.(accept); confirmation.current = null; setPreview(null); };
       const transfer = async side => {
         const source = panes[side], target = panes[1 - side], body = { source: fileEndpoint(source), target: fileEndpoint(target), names: [...source.selected], conflict };
         setPreparing(true);
-        try { if (await confirmOverwrite(body)) { const task = await invoke({ ...body, action: "transfer" }); if (alive.current) setTasks(current => [...current, task]); } }
+        try { const decision=await confirmOverwrite(body,side);
+          if (decision && alive.current) { const task = await invoke({ ...body, ...(decision===true?{}:decision), action: "transfer" }); if (alive.current) setTasks(current => [...current, task]); } }
         catch (error) { if (alive.current) onError(error.message); }
         finally { if (alive.current) setPreparing(false); }
       };
@@ -1253,7 +1314,7 @@ window.__ModuleLoader__.load({
       };
       const reveal = async (task, item) => {
         const side = panes.findIndex(pane => sameFileLocation(pane, task.target));
-        const path = item?.name ?? task.names[0], split = path.lastIndexOf("/");
+        const path = item?.savedAs ?? item?.name ?? task.names[0], split = path.lastIndexOf("/");
         const endpoint = { ...panes[side < 0 ? 1 : side], ...task.target, path: split < 0 ? task.target.path : join(task.target.path, path.slice(0, split)) };
         await load(side < 0 ? 1 : side, endpoint, [path.slice(split + 1)]);
       };
@@ -1261,6 +1322,13 @@ window.__ModuleLoader__.load({
       const describeFile = details => details ? String(details.size ?? "?") + " B · " + (details.modifiedAt ? new Date(details.modifiedAt).toLocaleString() : "时间未知") : "不存在";
       const join = (path, name) => `${path.replace(/[\\/]+$/, "")}/${name}`;
       const endpointName = pane => pane.kind === "host" ? "DSH 主机" : environments.find(env => env.id === pane.environment)?.name ?? "SSH 环境";
+      const reviewedList=(side,names,remove)=>h("div",{className:"ro-review"},
+        h("strong",null,"已选 "+names.length+" · 隐藏 "+names.filter(name=>hiddenNames[side].has(name)).length),
+        names.map(name=>h("div",{key:name},h("span",null,name,hiddenNames[side].has(name)?h("small",null," · 已隐藏"):null),
+          h("button",{type:"button","aria-label":"移除 "+name,onClick:()=>remove(name)},"移除"))));
+      const policies=[["error","停止并报告"],["skip","跳过"],["rename","保留两份，自动改名"],["overwrite","覆盖"]];
+      const policy=(value,onChange,label)=>h("label",null,"同名文件",h("select",{"aria-label":label,value,onChange:event=>onChange(event.target.value)},policies.map(([id,name])=>h("option",{key:id,value:id},name))));
+
       const selectFile = (side, item, event) => {
         const entries = visibleEntries[side], anchor = entries.findIndex(entry => entry.name === selectionAnchor.current[side]), index = entries.indexOf(item);
         const range = (event.nativeEvent?.shiftKey || event.shiftKey) && anchor >= 0 ? entries.slice(Math.min(anchor, index), Math.max(anchor, index) + 1).filter(entry => ["d", "-"].includes(entry.type)).map(entry => entry.name) : [item.name];
@@ -1278,7 +1346,7 @@ window.__ModuleLoader__.load({
           h("select", { "aria-label": "排序 " + (side ? "B" : "A"), value: pane.sort, onChange: event => change(side, { sort: event.target.value }) }, h("option", { value: "name" }, "名称"), h("option", { value: "size" }, "大小"), h("option", { value: "modified" }, "修改时间")))),
         ),
         h("form", { className: "dsh-remote-ops__sftpPath", onSubmit: event => { event.preventDefault(); void load(side, { ...pane, path: pane.draft }); } }, h("input", { "aria-label": `路径 ${side ? "B" : "A"}`, disabled: pane.loading, value: pane.draft, onChange: event => change(side, { draft: event.target.value }) }), h("button", { title: "打开路径", "aria-label": "打开路径", disabled: pane.loading }, "→")),
-        h("div", { className: "dsh-remote-ops__fileFilter" }, h("input", { type: "search", "aria-label": "筛选目录 " + (side ? "B" : "A"), placeholder: "筛选当前目录…", value: filters[side], onChange: event => setFilters(current => current.map((value, index) => index === side ? event.target.value : value)) }), h("label", null, h("input", { type: "checkbox", "aria-label": "全选 " + (side ? "B" : "A"), disabled: !pane.loaded, checked: visibleEntries[side].some(item => ["d", "-"].includes(item.type)) && visibleEntries[side].filter(item => ["d", "-"].includes(item.type)).every(item => pane.selected.includes(item.name)), onChange: event => { const names = visibleEntries[side].filter(item => ["d", "-"].includes(item.type)).map(item => item.name); change(side, { selected: event.target.checked ? [...new Set([...pane.selected, ...names])] : pane.selected.filter(name => !names.includes(name)) }); } }), "全选"), h("small", null, "已选 " + pane.selected.length)),
+        h("div", { className: "dsh-remote-ops__fileFilter" }, h("input", { type: "search", "aria-label": "筛选目录 " + (side ? "B" : "A"), placeholder: "筛选当前目录…", value: filters[side], onChange: event => setFilters(current => current.map((value, index) => index === side ? event.target.value : value)) }), h("label", null, h("input", { type: "checkbox", "aria-label": "全选 " + (side ? "B" : "A"), disabled: !pane.loaded, checked: visibleEntries[side].some(item => ["d", "-"].includes(item.type)) && visibleEntries[side].filter(item => ["d", "-"].includes(item.type)).every(item => pane.selected.includes(item.name)), onChange: event => { const names = visibleEntries[side].filter(item => ["d", "-"].includes(item.type)).map(item => item.name); change(side, { selected: event.target.checked ? [...new Set([...pane.selected, ...names])] : pane.selected.filter(name => !names.includes(name)) }); } }), "全选"), pane.selected.length ? h("button", { type:"button", disabled:preparing, "aria-label":"仅选中 "+(side?"B":"A"), onClick:()=>setReviewSide(side),title:"查看已选清单并移除项目" }, "已选 " + pane.selected.length + (hiddenNames[side].size ? " · 隐藏 " + hiddenNames[side].size : "") + " ▾") : h("small", null, "已选 0")),
         pane.error ? h("div", { className: "dsh-remote-ops__fileError", role: "alert" }, h("span", null, pane.error.split("\n").at(-1)), h("button", { disabled: pane.loading, onClick: () => void load(side, pane) }, "重试目录")) : null,
         h("div", { className: "dsh-remote-ops__sftpEntries", ref: node => { lists.current[side] = node; }, onScroll: event => { if (!visible || pane.loading && !pane.loaded) return; scrolls.current[side] = event.currentTarget.scrollTop; clearTimeout(saveTimer.current); saveTimer.current = setTimeout(save, 300); }, "aria-busy": pane.loading }, pane.loading && !pane.loaded ? "加载中…" : visibleEntries[side].length ? visibleEntries[side].map(item => h("div", { className: "dsh-remote-ops__sftpEntry", key: item.name, "data-selected": pane.selected.includes(item.name) },
           h("input", { type: "checkbox", "aria-label": `选择 ${item.name}`, disabled: !["d", "-"].includes(item.type), checked: pane.selected.includes(item.name), onChange: event => selectFile(side, item, event) }),
@@ -1298,17 +1366,32 @@ window.__ModuleLoader__.load({
             task.counts?.completed ? h("button", { onClick: () => void reveal(task, task.items.find(item => item.status === "completed")) }, "定位") : null,
             task.error ? h("small", { className: "dsh-remote-ops__dangerAction" }, task.error.code + " · " + task.error.stage + " · " + task.error.message) : null,
             h("details", null, h("summary", null, "完成 " + (task.counts?.completed ?? 0) + " · 失败 " + (task.counts?.failed ?? 0) + " · 待处理 " + (task.counts?.pending ?? 0) + " · 跳过 " + (task.counts?.skipped ?? 0)),
-              (task.items ?? []).map(item => h("div", { className: "dsh-remote-ops__transfer", key: item.name }, h("span", null, item.name + " · " + { completed: "完成", failed: "失败", pending: "待处理", running: "传输中", skipped: "跳过" }[item.status]), item.status === "completed" ? h("button", { title: "定位文件", onClick: () => void reveal(task, item) }, h(IconFolderClose16)) : null)),
+              (task.items ?? []).map(item => h("div", { className: "dsh-remote-ops__transfer", key: item.name }, h("span", null, item.name + (item.savedAs ? " → " + item.savedAs : "") + " · " + { completed: "完成", failed: "失败", pending: "待处理", running: "传输中", skipped: "跳过" }[item.status]), item.status === "completed" ? h("button", { title: "定位文件", onClick: () => void reveal(task, item) }, h(IconFolderClose16)) : null)),
               task.itemsTruncated ? h("small", null, "显示前 200 项") : null, task.error?.stack ? h("pre", null, task.error.stack) : null)
           );
       return h("section", { className: "dsh-remote-ops__sftpWorkspace" },
         h("div", { className: "dsh-remote-ops__sftpHead" }, environmentControl, h("strong", null, "文件传输"), h("span", { className: "dsh-remote-ops__muted" }, sessionId ? "" : "请先选择一个 DSH 会话")),
-        h("div", { className: "dsh-remote-ops__toolbar dsh-remote-ops__fileActions", hidden: !panes.some(pane => pane.selected.length) }, [0, 1].map(side => h("button", { key: side, hidden: !panes[side].selected.length, className: "dsh-remote-ops__primary", "data-focused": fileSide === side, "aria-label": (side ? "B → A" : "A → B") + " · 复制到 " + endpointName(panes[1 - side]), disabled: !sessionId || !panes[side].selected.length || preparing || panes.some(pane => !pane.loaded), onClick: () => void transfer(side) }, "复制到 " + endpointName(panes[1 - side]) + (panes[side].selected.length ? ` (${panes[side].selected.length})` : ""))), h("label", null, "同名文件", h("select", { "aria-label": "同名文件策略", value: conflict, onChange: event => setConflict(event.target.value) }, h("option", { value: "error" }, "停止并报告"), h("option", { value: "skip" }, "跳过"), h("option", { value: "overwrite" }, "覆盖")))),
+        h("div", { className: "dsh-remote-ops__toolbar dsh-remote-ops__fileActions", hidden: !panes.some(pane => pane.selected.length) }, [0, 1].map(side => h("button", { key: side, hidden: !panes[side].selected.length, className: "dsh-remote-ops__primary", "data-focused": fileSide === side, "aria-label": (side ? "B → A" : "A → B") + " · 复制到 " + endpointName(panes[1 - side]), disabled: !sessionId || !panes[side].selected.length || preparing || panes.some(pane => !pane.loaded), onClick: () => void transfer(side) }, "复制到 " + endpointName(panes[1 - side]) + (panes[side].selected.length ? ` (${panes[side].selected.length})` : ""))), policy(conflict,setConflict,"同名文件策略")),
         h("div", { className: "dsh-remote-ops__fileSides", "aria-label": "文件位置" }, ["来源 A", "目标 B"].map((label, side) => h("button", { key: side, "aria-pressed": fileSide === side, onClick: () => setFileSide(side) }, label))),
         h("div", { className: "dsh-remote-ops__sftpSplit" }, panes.map(renderPane)),
         h("div", { className: "dsh-remote-ops__transfers", "aria-label": "传输任务" }, upload ? h("div", { className: "dsh-remote-ops__transfer", role: "status" }, h("span", null, `${upload.index}/${upload.count} · ${upload.name} · ${upload.bytes}/${upload.total} B · ${{ uploading: "上传中，可切换页面", cancelling: "正在取消", completed: "上传完成", cancelled: "已取消上传", failed: "上传失败" }[upload.status]}`), upload.total > 0 ? h("progress", { className: "dsh-remote-ops__uploadProgress", "aria-label": "上传字节进度", max: upload.total, value: Math.min(upload.bytes, upload.total) }) : null, uploading ? h("button", { disabled: upload.status === "cancelling", onClick: () => browserUploads.cancel(sessionId) }, "取消上传") : null, upload.error ? h("small", { className: "dsh-remote-ops__dangerAction" }, upload.error) : null) : null,
           tasks.filter(task => ["queued", "running", "failed"].includes(task.status)).slice().reverse().map(renderTransfer),
           tasks.some(task => !["queued", "running", "failed"].includes(task.status)) ? h("details", { className: "dsh-remote-ops__transferHistory" }, h("summary", null, "已结束的传输 · " + tasks.filter(task => !["queued", "running", "failed"].includes(task.status)).length), tasks.filter(task => !["queued", "running", "failed"].includes(task.status)).slice().reverse().map(renderTransfer)) : null, tasks.length || upload ? null : "暂无传输任务"),
+        reviewSide!==null ? h(ModalDialog,{title:"仅选中 · "+(reviewSide?"B":"A"),onClose:()=>setReviewSide(null)},
+          reviewedList(reviewSide,panes[reviewSide].selected,name=>change(reviewSide,{selected:panes[reviewSide].selected.filter(n=>n!==name)})),
+          h("button",{onClick:()=>setReviewSide(null)},"完成")):null,
+        preview?.side!=null ? h(ModalDialog,{title:"核对传输",onClose:()=>finishPreview(false)},
+          h("strong",null,endpointName(preview.source)+" · "+preview.source.path+" → "+endpointName(preview.target)+" · "+preview.target.path),
+          reviewedList(preview.side,preview.names,name=>setPreview({...preview,names:preview.names.filter(n=>n!==name)})),
+          preview.conflictCount?h("details",{open:true},h("summary",null,"同名项目 · 预检 "+preview.conflictCount+" 项"),
+            preview.conflicts.filter(item=>preview.names.includes(item.name.split("/")[0])).map(item=>h("div",{key:item.name},item.name+" · "+describeFile(item.source)+" → "+describeFile(item.target))),
+            preview.truncated?h("small",null,"仅显示前 200 个冲突"):null):null,
+          policy(preview.conflict,value=>setPreview({...preview,conflict:value}),"本次同名文件策略"),
+          h("small",null,"仅传输上方清单中的项目。文件夹将合并，类型不同的同名项会停止传输。"),
+          h("div",{className:"dsh-remote-ops__formActions"},h("button",{onClick:()=>finishPreview(false)},"取消"),
+            h("button",{disabled:!preview.names.length,className:preview.conflict==="overwrite"?"dsh-remote-ops__dangerAction":"dsh-remote-ops__primary",
+              onClick:()=>{change(preview.side,{selected:preview.names});finishPreview({names:preview.names,conflict:preview.conflict});}},
+              preview.conflict==="overwrite"?"确认覆盖":"确认传输"))) :
         preview ? h(ModalDialog, { title: "确认覆盖", closeLabel: "取消覆盖", onClose: () => finishPreview(false) },
           h("strong", null, "覆盖 " + preview.conflictCount + " 个同名项目"),
           h("small", null, (preview.source.path ?? "浏览器") + " → " + preview.target.path),
@@ -1392,7 +1475,7 @@ window.__ModuleLoader__.load({
     function ModalDialog({ title, onClose, children, closeLabel, closeDisabled = false }) {
       const dialog = useRef(null), close = useRef(onClose), previous = useRef(document.activeElement); close.current = onClose;
       useEffect(() => {
-        dialog.current?.querySelector("[data-autofocus],textarea,input,button,select")?.focus({ preventScroll: true });
+        (dialog.current?.querySelector("[data-autofocus]") ?? dialog.current?.querySelector("textarea,input,button,select"))?.focus({ preventScroll: true });
         return () => { if (previous.current?.isConnected) previous.current.focus({ preventScroll: true }); };
       }, []);
       const key = event => {
@@ -1903,6 +1986,16 @@ window.__ModuleLoader__.load({
     }
 
     function BrowserPageTabs({ session, busy, action }) {
+      const [returnId,setReturnId]=useState(null);
+      const [showChanges,setShowChanges]=useState(false);
+      const changed=session.pages.filter(item=>!item.active&&item.activity).sort((a,b)=>b.activity.at-a.activity.at);
+      const prior=session.pages.find(item=>item.id===returnId&&item.id!==session.activePageId);
+      const summary=item=>{
+        const {action,result,count}=item.activity;
+        const label=({goto:"打开",click:"点击",fill:"填写",read:"读取",assert:"断言",wait:"等待",scroll:"滚动",press:"按键",select:"选择",hover:"悬停",check:"勾选",uncheck:"取消勾选"})[action]??action;
+        const status=({checked:"已校验",observed:"已读取",failed:"失败",cancelled:"已取消",unknown:"结果未知",completed:"完成",dispatched:"已发出"})[result]??"完成";
+        return (item.title||item.url)+" · "+count+" 步 · "+label+" "+status;
+      };
       const strip = useRef(null);
       const panelId = 'web-panel-' + session.id;
       useEffect(() => {
@@ -1920,7 +2013,12 @@ window.__ModuleLoader__.load({
         return () => observer.disconnect();
       }, [session.activePageId, session.pages.length]);
 
-      const select = id => action({ action: 'control', control: 'select-page', value: id });
+      const select = async id => {
+        const previous=session.activePageId;
+        const peek=changed.some(item=>item.id===id);
+        const result=await action({ action:'control', control:'select-page', value:id });
+        if(result){setReturnId(peek?(prior?.id??previous):null);setShowChanges(false);}
+      };
       const close = async id => {
         const result = await action({ action: 'control', control: 'close-page', value: id });
         if (result) requestAnimationFrame(() => strip.current?.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true }));
@@ -1940,11 +2038,15 @@ window.__ModuleLoader__.load({
           const active = item.id === session.activePageId;
           const title = item.title || (item.url === 'about:blank' ? '新标签页' : item.url.replace(/^https?:\/\//, ''));
           return h('div', { key: item.id, className: 'dsh-remote-ops__webTab', role: 'presentation', 'data-active': active },
-            h('button', { type: 'button', role: 'tab', id: 'web-tab-' + item.id, 'aria-controls': panelId, 'aria-selected': active, 'aria-disabled': busy, tabIndex: active ? 0 : -1, title: item.url,
+            h('button', { type: 'button', role: 'tab', id: 'web-tab-' + item.id, 'aria-controls': panelId, 'aria-selected': active, 'aria-disabled': busy, tabIndex: active ? 0 : -1, title: item.activity&&!active?summary(item):item.url,
               onClick: () => !busy && select(item.id), onKeyDown: event => keyDown(event, index) },
-              h(BrowserIcon, { size: 15 }), h('span', null, title)),
+              h(BrowserIcon, { size: 15 }), h('span', null, title),!active&&item.activity?h('i',{className:'ro-web-dot','aria-label':'后台有更新'}):null),
             h('button', { type: 'button', className: 'dsh-remote-ops__webTabClose', 'aria-label': '关闭网页标签 ' + title, title: '关闭 ' + title, tabIndex: active ? 0 : -1, disabled: busy, onClick: () => close(item.id) }, h(IconCloseOutline16)));
         })),
+        prior?h('button',{className:'ro-web-chip',disabled:busy,onClick:()=>void select(prior.id),title:'返回 '+(prior.title||prior.url)},'↩ 返回'):null,
+        changed.length?h('button',{className:'ro-web-chip','aria-expanded':showChanges,'aria-label':'查看后台更新',title:summary(changed[0]),onClick:()=>setShowChanges(!showChanges)},'更新 '+changed.length):null,
+        showChanges&&changed.length?h(ModalDialog,{title:'Agent 后台更新',onClose:()=>setShowChanges(false)},
+          h('div',{className:'ro-match-list'},changed.map(item=>h('button',{key:item.id,disabled:busy,onClick:()=>void select(item.id)},summary(item))))):null,
         h('button', { type: 'button', className: 'dsh-remote-ops__webTabNew', 'aria-label': '新建网页', title: '新建网页', disabled: busy, onClick: () => action({ action: 'navigate', navigation: 'new-page' }) }, h(IconPlusOutline16)));
     }
 
@@ -1952,6 +2054,7 @@ window.__ModuleLoader__.load({
       const draft=webDrafts.get(sessionId)??{},[data,setData]=useState({sites:[],flows:[],sessions:[],preferences:{display:'embedded',browser:'chromium'},runtime:{}});
       const [address,setAddress]=useState(draft.address??''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[library,setLibrary]=useState(false),[synced,setSynced]=useState(false),[utility,setUtility]=useState(''),[displayDraft,setDisplayDraft]=useState(null);
       const alive=useRef(true),pending=useRef(false),revision=useRef(0),signature=useRef(''),addressDirty=useRef(!!draft.addressDirty),seenPage=useRef('');
+      const pageDrafts=useRef(new Map());
       const inputBarrier=useRef(()=>Promise.resolve());
       const session=data.sessions.find(v=>!v.closed&&v.id===data.activeBrowserId)??data.sessions.find(v=>!v.closed),page=session?.pages.find(v=>v.id===session.activePageId),job=session?.job;
       const unfinished=job&&['running','paused','pausing','stopping','manual'].includes(job.status);
@@ -1972,7 +2075,14 @@ window.__ModuleLoader__.load({
       useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
       useEffect(() => {
         if (!synced) return;
-        if (seenPage.current && seenPage.current !== page?.id) addressDirty.current = false;
+        if (seenPage.current && seenPage.current !== page?.id) {
+          const saved=pageDrafts.current;
+          if(addressDirty.current)saved.set(seenPage.current,address);
+          else saved.delete(seenPage.current);
+          if(saved.size>12)saved.delete(saved.keys().next().value);
+          addressDirty.current=saved.has(page?.id);
+          if(addressDirty.current)setAddress(saved.get(page.id));
+        }
         seenPage.current = page?.id ?? '';
         if (!addressDirty.current) setAddress(!page?.url || page.url === 'about:blank' ? '' : page.url.replace(/\?\[redacted\]$/, ''));
       }, [synced, session?.id, page?.id, page?.url]);
@@ -2284,6 +2394,47 @@ window.__ModuleLoader__.load({
             h("button", { type: "button", onClick: event => { event.currentTarget.closest("details").open = false; onSettings(); } }, "配置本地终端…"),
             message ? h("span", { role: "alert" }, message) : null)));
     }
+    function TerminalPicker({picker,tabs,pins,togglePin,activeTerminalId,go,close,searchKey,matches,matchIndex,terminalOutput,updateSearch,terminalFrames,sessionId}) {
+      const [query, setQuery] = useState('');
+      const [filter, setFilter] = useState('all');
+      const [limit, setLimit] = useState(80);
+      const choose = item => { go(item); close(); };
+      const pin = item => h("button", {type:"button", "aria-pressed":pins.includes(item.sessionId), "aria-label":"固定 " + item.name, onClick:()=>togglePin(item.sessionId)}, pins.includes(item.sessionId) ? "取消固定" : "固定");
+      const endpoint = item => item.workingDirectory || item.endpoint?.path || [item.endpoint?.host, item.endpoint?.port].filter(Boolean).join(':') || item.sessionId;
+      const dialog = (title,...children) => h(ModalDialog,{title,onClose:close},...children);
+      if (picker.mode === "actions") {
+        const item=tabs.find(t=>t.sessionId===picker.id);
+        return dialog("标签操作", item ? h("div",{className:"ro-tab-actions"},h("strong",null,item.name),h("small",null,endpoint(item)),pin(item),
+          h("button",{onClick:()=>choose(item)},"切换到此会话")) : "会话已关闭");
+      }
+      if (picker.mode === "matches") {
+        if (picker.key !== searchKey) return dialog("命中清单","当前终端已变化，请重新查找");
+        const lines=terminalOutput.split("\n");
+        return dialog("命中清单",h("div",{className:"ro-match-list"},matches.slice(0,limit).map((row,i)=>h("button",{key:row, "aria-current":i===matchIndex,
+          onClick:()=>{updateSearch({index:i});close();}},h("small",null,"行 "+(row+1)),h("code",null,lines[row].slice(0,600)))),
+          matches.length>limit ? h("button",{onClick:()=>setLimit(limit+80)},"显示更多") : null));
+      }
+      const words=query.trim().toLowerCase().split(/\s+/);
+      const entries=tabs.map(item=>({item,status:terminalTabStatus(item,terminalFrames[sessionId+':'+item.sessionId])})).filter(({item,status})=>{
+        if (filter==='pinned'&&!pins.includes(item.sessionId) || filter==='busy'&&status.state!=='busy') return false;
+        const text=[item.name,endpoint(item),item.kind,status.label].join(' ').toLowerCase();
+        return words.every(word=>text.includes(word));
+      });
+      const navigate=event=>{
+        if(event.nativeEvent?.isComposing)return;
+        const buttons=Array.from(event.currentTarget.querySelectorAll('[data-choose]'));
+        if(event.key==="Enter"&&event.target.tagName==="INPUT"){event.preventDefault();buttons[0]?.click();}
+        if(!["ArrowUp","ArrowDown"].includes(event.key)||!buttons.length)return;
+        event.preventDefault();
+        const index=buttons.indexOf(event.target)<0&&event.key==="ArrowUp"?0:buttons.indexOf(event.target);
+        buttons[(index+(event.key==="ArrowUp"?-1:1)+buttons.length)%buttons.length].focus();
+      };
+      return dialog("已打开的会话", h("div",{className:"ro-session-list",onKeyDown:navigate},
+        h("input",{"data-autofocus":true,"aria-label":"查找会话",placeholder:"名称、地址或状态",value:query,onChange:e=>setQuery(e.target.value)}),
+        h("div",{className:"dsh-remote-ops__envFilter"},[["all","全部"],["pinned","已固定"],["busy","执行中"]].map(([id,label])=>h("button",{key:id,"aria-pressed":filter===id,onClick:()=>setFilter(id)},label))),
+        entries.length ? entries.map(({item,status})=>h("div",{className:"ro-session-row",key:item.sessionId},
+          h("button",{"data-choose":true,"aria-current":item.sessionId===activeTerminalId,onClick:()=>choose(item)},h("strong",null,item.name),h("small",null,endpoint(item)+" · "+status.label)),pin(item))) : "没有匹配的会话"));
+    }
     function RemoteOpsPanel({ sessionId }) {
       const browserUpload = useSyncExternalStore(browserUploads.subscribe, () => browserUploads.get(sessionId));
       const [restoredView] = useState(() => workspaceView(sessionId));
@@ -2320,9 +2471,15 @@ window.__ModuleLoader__.load({
       const [unreadOutput, setUnreadOutput] = useState(false);
       const [inputFocused, setInputFocused] = useState(false);
       const [preferences, setPreferences] = useState(() => { try { return terminalPreferences(JSON.parse(localStorage.getItem("remote-ops.preferences") || "{}")); } catch { return terminalPreferences(); } });
-      const [outputSearch, setOutputSearch] = useState("");
-      const [searchOpen, setSearchOpen] = useState(false);
-      const [matchIndex, setMatchIndex] = useState(0);
+      const [searches, setSearches] = useState(new Map());
+      const [picker, setPicker] = useState(null);
+      const [pins, setPins] = useState([]);
+      const [apiProposal, setApiProposal] = useState(null);
+      const searchInput = useRef(null), searchButton = useRef(null), restorePosition = useRef(null);
+      useEffect(() => {
+        setSearches(new Map()); setPins([]); setPicker(null); setApiProposal(null);
+        restorePosition.current = null;
+      }, [sessionId]);
       const [terminalMenu, setTerminalMenu] = useState(null);
       const [clipboardNotice, setClipboardNotice] = useState("");
       const clipboardNoticeTimer = useRef();
@@ -2451,7 +2608,8 @@ window.__ModuleLoader__.load({
           return undefined;
         } finally { if (isCurrent()) setBusy(false); }
       }, [refresh, sessionId]);
-      const tabs = snapshot.tabs ?? snapshot.sessions;
+      const tabsBase = snapshot.tabs ?? snapshot.sessions;
+      const tabs = pins.length ? [...tabsBase].sort((a, b) => Number(pins.includes(b.sessionId)) - Number(pins.includes(a.sessionId))) : tabsBase;
       const activeSession = activeSessionId ? tabs.find(item => item.sessionId === activeSessionId) : tabs[0]; const activeEnvironment = snapshot.environments.find((item) => item.id === (activeSession?.environmentId ?? selectedEnv)); const localActive = activeSession?.kind === "local"; const connectedEndpoint = activeSession?.endpoint ?? activeEnvironment;
       const activeTerminalId = activeSession?.sessionId ?? "";
       const activeFrameKey = `${sessionId ?? ""}:${activeTerminalId}`;
@@ -2542,16 +2700,52 @@ window.__ModuleLoader__.load({
       const frameRows = activeTerminalFrame?.size?.rows || 40, frameCols = activeTerminalFrame?.size?.cols || 160;
       const terminalScreen = useMemo(() => terminalScreenModel(activeTerminalFrame?.raw ?? "", frameRows, frameCols, { decorate: true, highlight: preferences.highlight, commandAnnotations: activeTerminalFrame?.commandAnnotations, startOffset: (activeTerminalFrame?.nextOffset ?? 0) - (activeTerminalFrame?.raw?.length ?? 0) }), [activeTerminalFrame?.raw, activeTerminalFrame?.commandAnnotations, activeTerminalFrame?.nextOffset, frameRows, frameCols, preferences.highlight]);
       const terminalOutput = terminalScreen.text;
+      const searchKey = activeFrameKey + ':' + (activeTerminalFrame?.streamId ?? '');
+      useEffect(()=>{ if(apiProposal && (module!=="api" || apiProposal.stream!==searchKey || activeSession?.disconnected || apiProposal.environment!==activeSession?.environmentId)) setApiProposal(null); }, [module,searchKey,apiProposal,activeSession?.environmentId,activeSession?.disconnected]);
+      const currentFind = searches.get(searchKey);
+      const searchOpen = !!currentFind?.open;
+      const outputSearch = searchOpen ? currentFind.query : '';
       const matches = useMemo(() => outputMatches(terminalOutput, outputSearch), [terminalOutput, outputSearch]);
       const matchedLines = useMemo(() => new Set(matches), [matches]);
-      const moveMatch = delta => {
-        if (!matches.length) return;
-        const next = (matchIndex + delta + matches.length) % matches.length;
-        setMatchIndex(next); stickToBottom.current = false;
-        outputRef.current?.querySelector(`[data-line="${matches[next]}"]`)?.scrollIntoView({ block: "center" });
+      const firstOffset = (activeTerminalFrame?.nextOffset ?? 0) - (activeTerminalFrame?.raw?.length ?? 0);
+      const terminalOutputLines=useMemo(()=>terminalOutput.split("\n"),[terminalOutput]);
+      const historyShifted = searchOpen && currentFind.firstOffset < firstOffset;
+      const anchorIndex = historyShifted && currentFind.anchor ? matches.findIndex(row=>terminalOutputLines[row]===currentFind.anchor) : -1;
+      const matchIndex = historyShifted ? Math.max(0,anchorIndex) : Math.min(currentFind?.index ?? 0, Math.max(0, matches.length - 1));
+      const matchRow = matches[matchIndex];
+      const updateSearch = patch => setSearches(previous => {
+        const next = new Map(previous);
+        const old = next.get(searchKey);
+        next.delete(searchKey);
+        const anchor=patch.query===undefined?terminalOutputLines[matches[patch.index]]:undefined;
+        next.set(searchKey, { ...old, firstOffset, ...patch, anchor:anchor?.length<4096?anchor:null });
+        if (next.size > 32) next.delete(next.keys().next().value);
+        return next;
+      });
+      const toggleSearch = () => {
+        if (searchOpen) {
+          restorePosition.current = { ...currentFind.position, key: searchKey };
+          updateSearch({ open: false });
+          searchButton.current?.focus({ preventScroll:true });
+        } else {
+          updateSearch({ open:true, query:currentFind?.query ?? '', index:0, position:readingPosition(outputRef.current, stickToBottom.current) });
+          window.requestAnimationFrame(() => { searchInput.current?.focus(); searchInput.current?.select(); });
+        }
       };
-      const terminalOutputView = terminalOutput ? terminalOutput.split("\n").map((line, index, lines) => {
-        const props = { key: `line-${index}`, "data-line": index, "data-match": matchedLines.has(index), "data-tone": terminalLineTone(line, terminalUsesGrid(terminalScreen), preferences.highlight) };
+      const moveMatch = delta => {
+        if (matches.length) updateSearch({ index:(matchIndex + delta + matches.length) % matches.length });
+      };
+      const matchedText = matchRow === undefined ? '' : terminalOutputLines[matchRow];
+      const portMatch = matchedText.match(/\bport[-\s_]+(\d{1,6})\b/i);
+      const port = portMatch && !/\bport[-\s_]+\d/i.test(matchedText.slice(portMatch.index + portMatch[0].length)) && Number(portMatch[1]);
+      const openApiProposal = () => {
+        if (!activeEnvironment || !port) return;
+        setApiProposal({ sessionId, environment:activeEnvironment.id, source:activeEnvironment.name, text:matchedText, port, streamId:activeTerminalFrame?.streamId,terminalId:activeTerminalId, stream:searchKey });
+        setApiVisited(true);
+        setModule('api');
+      };
+      const terminalOutputView = terminalOutput ? terminalOutputLines.map((line, index, lines) => {
+        const props = { key: `line-${index}`, "data-line": index, "data-match": matchedLines.has(index), "data-current-match": index === matchRow, "data-tone": terminalLineTone(line, terminalUsesGrid(terminalScreen), preferences.highlight) };
         const runs = terminalSemanticRuns(terminalScreen.runs?.[index], line, terminalUsesGrid(terminalScreen), preferences.highlight);
         return h("span", props, terminalStyledLine(runs, line, terminalScreen.cursor.column, index === terminalScreen.cursor.row && terminalScreen.cursorVisible && terminalReady, terminalUsesGrid(terminalScreen), preferences.contrast, props["data-tone"]), index < lines.length - 1 ? "\n" : null);
       }) : "等待终端输出…";
@@ -2600,7 +2794,7 @@ window.__ModuleLoader__.load({
         void poll();
         return () => { cancelled = true; controller?.abort(); };
       }, [activeFrameKey, activeTerminalId, activeSession?.disconnected, refresh, sessionId]);
-      const rememberScroll = useTerminalViewport(outputRef, stickToBottom, activeFrameKey, terminalOutput, module, quickOpen, quickHeight, terminalUsesGrid(terminalScreen));
+      const rememberScroll = useTerminalViewport(outputRef, stickToBottom, searchKey, terminalOutput, module, quickOpen, quickHeight, terminalUsesGrid(terminalScreen), matchRow, restorePosition, currentFind);
       const connect = async (env, create = false) => {
         if (!sessionId) { setError("REMOTE_SESSION_REQUIRED: 请先在 DSH 选择一个会话"); return; }
         setSelectedEnv(env.id);
@@ -2886,6 +3080,8 @@ window.__ModuleLoader__.load({
             environmentTest ? h("section", { className: "dsh-remote-ops__form", "aria-label": environmentTest.transport === "serial" ? "串口连接诊断" : "SSH 连接诊断", role: "status" }, h("strong", null, `${environmentTest.endpoint} · ${environmentTest.ok ? "检测通过" : "部分能力未通过"}`), environmentTest.detected ? h("p", null, `${environmentTest.detected.osName} ${environmentTest.detected.osVersion ?? ""} · ${environmentTest.detected.cwd ?? ""}`) : null, environmentTest.identity ? h("p", { style: { overflowWrap: "anywhere" } }, `主机指纹 ${environmentTest.identity.fingerprint} · ${environmentTest.identity.trust === "first-use" ? "首次记录，请核对" : environmentTest.identity.trust === "pinned" ? "已固定" : "与记录一致"}`) : null, environmentTest.stages.map((item, index) => h("div", { key: index }, `${item.ok ? "✓" : "×"} ${({ connection: "SSH 连接", authentication: "身份验证", platform: "系统识别", shell: "交互 Shell", sftp: "SFTP", "sftp-path": "SFTP 路径", "host-key": "主机身份" })[item.stage] ?? item.stage}${item.message ? " · " + item.message : ""}`)), h("button", { type: "button", onClick: () => setEnvironmentTest(null) }, "收起诊断")) : null,
             h(EnvironmentManager, { kind: "ssh", environments: snapshot.environments, groups: snapshot.groups, search, onSearch: setSearch, group: environmentGroup, onGroup: setEnvironmentGroup, busy, ask: askPanel,
               onCreate: () => openEnvironmentForm(), onCreateGroup: addGroup, onRenameGroup: editGroup, onDeleteGroup: group => action({ action: "group.delete", group }), onEdit: openEnvironmentForm,
+              recentId: activeSession?.environmentId,
+              isActive: env => tabs.some(item => item.environmentId === env.id && !item.disconnected && item.status?.kind !== "exited"),
               onPrimary: env => void connect(env), primaryLabel: "连接", primaryDisabled: () => !sessionId, onTest: env => void testSavedEnvironment(env), hidden: !drawer || environmentKind !== "ssh",
               extraActions: env => env.transport === "serial" ? [] : [{ label: "新建独立连接", disabled: !sessionId || (env.connectionCount ?? 0) >= (env.maxConnections ?? 3), run: () => void connect(env, true) }],
               onDelete: async env => { const result = await request("/api/dsh-remote-ops/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "environment.delete", environment: env.id, sessionId }) }); await refresh(); return !!result.deleted; },
@@ -2905,6 +3101,8 @@ window.__ModuleLoader__.load({
       const terminalPanelId = "remote-ops-terminal-panel-" + encodeURIComponent(sessionId ?? "local");
       const terminalTabId = id => "remote-ops-terminal-tab-" + encodeURIComponent(sessionId ?? "local") + "-" + encodeURIComponent(id);
       const selectTerminal = item => { setActiveSessionId(item.sessionId); setSelectedEnv(item.environmentId); stickToBottom.current = true; };
+      const togglePin = id => setPins(current => current.includes(id) ? current.filter(pin => pin !== id) : [...current, id]);
+      const tabMenu = (event, item) => { event.preventDefault(); event.stopPropagation(); setPicker({mode:"actions",id:item.sessionId}); };
       const terminalTabListId = "remote-ops-terminal-tabs-" + encodeURIComponent(sessionId ?? "local");
       const environmentControl = workspace => module === workspace && !settingsTab && !diagnosticsOpen ? h("button", { type: "button", className: "dsh-remote-ops__environmentTrigger", "aria-label": "环境管理", "aria-expanded": drawer, "aria-controls": "remote-ops-environments-" + encodeURIComponent(sessionId ?? "local"), onClick: event => { environmentTriggerRef.current = event?.currentTarget ?? environmentTriggerRef.current; drawer ? closeEnvironments() : openEnvironments(); } }, h(IconPanelLeftOutline16, { "aria-hidden": true }), "环境") : null;
       const terminalTabScrollButton = direction => terminalTabScroll.overflow ? h("button", { type: "button", className: "dsh-remote-ops__tabScroll", "data-direction": direction, title: direction === "left" ? "向左滚动终端标签" : "向右滚动终端标签", "aria-label": direction === "left" ? "向左滚动终端标签" : "向右滚动终端标签", "aria-controls": terminalTabListId, disabled: !terminalTabScroll[direction], onClick: () => scrollTerminalTabs(direction === "left" ? -1 : 1) }, h(IconChevronLeftOutline14, { size: 16, "aria-hidden": true })) : null;
@@ -2913,9 +3111,10 @@ window.__ModuleLoader__.load({
         return h("div", { className: "dsh-remote-ops__tab", key: item.sessionId, "data-active": activeTerminalId === item.sessionId, role: "presentation" },
           h("button", { type: "button", role: "tab", id: terminalTabId(item.sessionId), "aria-label": item.name, "aria-selected": activeTerminalId === item.sessionId, "aria-controls": terminalPanelId, tabIndex: activeTerminalId === item.sessionId ? 0 : -1,
             title: `${item.name} · ${status.label}${terminalUnread[item.sessionId] ? " · 有新输出" : ""} · ${item.sessionId}`, "aria-description": status.label,
+            onContextMenu: event => tabMenu(event,item),
             onClick: event => { selectTerminal(item); revealTerminalTab(event.currentTarget.parentElement); if (event.detail > 0) terminalInputRef.current?.focus({ preventScroll: true }); },
-            onKeyDown: event => { const next = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key]; if (next !== undefined) { event.preventDefault(); selectTerminal(tabs[next]); const target = terminalTabsRef.current?.querySelectorAll('[role="tab"]')[next]; target?.focus({ preventScroll: true }); revealTerminalTab(target?.parentElement); } }
-          }, h("span", { className: "dsh-remote-ops__connectionState", "data-state": status.state, "aria-hidden": true }), h("span", { className: "dsh-remote-ops__tabName" }, item.name), item.disconnected || terminalUnread[item.sessionId] ? h("span", { className: "dsh-remote-ops__tabState", "aria-hidden": true }, item.disconnected ? "已断开" : "●") : null),
+            onKeyDown: event => { if(event.key === "ContextMenu" || event.key === "F10" && event.shiftKey) { tabMenu(event,item); return; } const next = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key]; if (next !== undefined) { event.preventDefault(); selectTerminal(tabs[next]); const target = terminalTabsRef.current?.querySelectorAll('[role="tab"]')[next]; target?.focus({ preventScroll: true }); revealTerminalTab(target?.parentElement); } }
+          }, h("span", { className: "dsh-remote-ops__connectionState", "data-state": status.state, "aria-hidden": true }), h("span", { className: "dsh-remote-ops__tabName", dir:"auto", "data-compact":item.name.match(/(?:^|[\\/\s])([\w.-]{2,8})$/)?.[1] }, (pins.includes(item.sessionId) ? "★ " : "") + item.name), item.disconnected || terminalUnread[item.sessionId] ? h("span", { className: "dsh-remote-ops__tabState", "aria-hidden": true }, item.disconnected ? "已断开" : "●") : null),
           ["ssh", "telnet", "serial"].includes(item.kind) || item.kind === "local" && item.sessionId !== "local-cmd" ? h("button", { type: "button", className: "dsh-remote-ops__tabClose", title: status.state === "busy" ? "关闭标签并取消关联等待" : item.disconnected ? "关闭记录" : "关闭此终端", "aria-label": `释放${item.name}`, disabled: busy, onClick: event => { event.stopPropagation(); void releaseSession(item); } }, h(IconCloseOutline16, { "aria-hidden": true })) : null); }));
       const terminalLocation = localActive ? activeSession.workingDirectory : activeSession?.kind === "serial" ? (connectedEndpoint?.path ?? activeEnvironment?.serial?.path) : connectedEndpoint ? `${connectedEndpoint.username ? connectedEndpoint.username + "@" : ""}${connectedEndpoint.host}:${connectedEndpoint.port ?? (activeSession?.kind === "telnet" ? 23 : 22)}` : activeSession?.sessionId;
       const clipboardMenuView = terminalMenu ? h("div", { className: "dsh-remote-ops__clipboardMenu", role: "menu", style: { left: terminalMenu.x, top: terminalMenu.y }, onPointerDown: event => event.stopPropagation() },
@@ -2928,13 +3127,16 @@ window.__ModuleLoader__.load({
         h("div", { className: "dsh-remote-ops__terminalHead" },
           environmentControl("terminal"),
           h("div", { className: "dsh-remote-ops__tabNavigation" }, terminalTabScrollButton("left"), terminalTabs, terminalTabScrollButton("right")),
+          terminalTabScroll.overflow && tabs.length > 1 ? h("button", {type:"button",className:"ro-session-count",title:"查找已打开的会话","aria-label":"查找已打开的会话", onClick:()=>setPicker({mode:"sessions"})}, tabs.length, h(IconChevronDownOutline14)) : null,
           h(LocalTerminalPicker, { onOpen: value => { setActiveSessionId(value.sessionId); stickToBottom.current = true; void refresh(); }, onSettings: () => openSettings("terminal"), onError: setError }),
         h("div", { className: "dsh-remote-ops__toolbar dsh-remote-ops__terminalActions" },
           tabs.some(item => ["ssh", "telnet", "serial"].includes(item.kind)) ? h("button", { type: "button", className: "dsh-remote-ops__closeAll", title: "关闭当前对话全部远程标签，保留本地终端", "aria-label": "全部关闭远程标签", "aria-busy": closingAll, disabled: busy || closingAll || !sessionId, onClick: () => void releaseAll() }, closingAll ? "关闭中…" : "全部关闭") : null,
-          h("button", { title: "搜索输出", "aria-label": "搜索输出", "aria-expanded": searchOpen, onClick: () => setSearchOpen(value => !value) }, h(IconSearchOutline16)),
+          h("button", { title: "搜索输出", "aria-label": "搜索输出", "aria-expanded": searchOpen, ref:searchButton, onClick:toggleSearch }, h(IconSearchOutline16)),
           h("button", { title: "导出当前终端 TXT", "aria-label": "导出当前终端 TXT", disabled: logExporting || !activeSession, onClick: () => void exportLogs(false) }, h(IconDownloadOutline16)),
           h("details", { className: "dsh-remote-ops__terminalLook dsh-remote-ops__operationMenu", onKeyDown: event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } } },
             h("summary", { "aria-label": "终端操作", title: "更多终端操作" }, "更多", h(IconChevronDownOutline14)), h("div", null,
+            !terminalTabScroll.overflow && tabs.length>1 ? h("button",{onClick:event=>{event.currentTarget.closest("details").open=false;setPicker({mode:"sessions"});}},"查找已打开的会话") : null,
+            activeSession ? h("button", { onClick:event=>{event.currentTarget.closest("details").open=false;tabMenu(event,activeSession);} }, "当前标签操作") : null,
             h("button", { onClick: event => { event.currentTarget.closest("details").open = false; void copyTerminalSelection(); } }, h(IconCopyOutline16, { "aria-hidden": true }), "复制选中内容"),
             h("button", { disabled: !terminalReady, onClick: event => { event.currentTarget.closest("details").open = false; void pasteClipboard(); } }, "粘贴到终端"),
             h("button", { disabled: !activeSession, onClick: event => { event.currentTarget.closest("details").open = false; selectTerminalOutput(); } }, "全选输出"),
@@ -2948,9 +3150,26 @@ window.__ModuleLoader__.load({
         localActive && activeSession.status?.kind === "exited" ? h("div", { className: "dsh-remote-ops__toolbar", role: "status" }, h("span", null, "终端已退出 · 保留最后输出"), h("button", { disabled: busy, onClick: async () => { const result = await action({ action: "local.reopen", session: activeTerminalId }); if (result) { setReviewStream(null); void refresh(); } } }, "重新打开终端")) : null,
         activeSession?.disconnected && !localActive ? h("div", { className: "dsh-remote-ops__toolbar", role: "status" }, h("span", { title: "不会自动重放任何命令" }, `连接已断开 · 保留最后输出${snapshot.disconnects?.find((item) => item.sessionId === activeSession.sessionId)?.reason ? ` · ${snapshot.disconnects.find((item) => item.sessionId === activeSession.sessionId).reason}` : ""}`), activeEnvironment ? h("button", { disabled: busy, onClick: () => void reconnect() }, "重新连接") : null, h("button", { disabled: busy, onClick: () => void releaseSession(activeSession) }, terminalTabStatus(activeSession).state === "busy" ? "关闭标签并取消等待" : "关闭记录")) : null,
         reviewStream === activeFrameKey ? h("div", { className: "dsh-remote-ops__toolbar", role: "status" }, "终端已重建", h("button", { onClick: () => { setReviewStream(null); terminalInputRef.current?.focus(); } }, "启用新终端输入")) : null,
-        searchOpen ? h("div", { className: "dsh-remote-ops__toolbar" }, h("input", { className: "dsh-remote-ops__search", "aria-label": "搜索终端输出", value: outputSearch, onChange: event => { setOutputSearch(event.target.value); setMatchIndex(0); }, onKeyDown: event => { if (event.key === "Enter") moveMatch(event.shiftKey ? -1 : 1); } }), h("span", null, `${matches.length ? matchIndex % matches.length + 1 : 0}/${matches.length}`), h("button", { disabled: !matches.length, title: "上一处", "aria-label": "上一处匹配", onClick: () => moveMatch(-1) }, "↑"), h("button", { disabled: !matches.length, title: "下一处", "aria-label": "下一处匹配", onClick: () => moveMatch(1) }, "↓")) : null,
+        searchOpen ? h("div", { className:"dsh-remote-ops__toolbar ro-find", onKeyDown:event => {
+          if (event.key === "Escape" && !event.nativeEvent?.isComposing) { event.preventDefault(); event.stopPropagation(); toggleSearch(); }
+        } },
+          h("input", { className:"dsh-remote-ops__search", ref:searchInput, "aria-label":"搜索终端输出", value:outputSearch,
+            onChange:event => updateSearch({query:event.target.value,index:0}),
+            onKeyDown:event => { if (event.key === "Enter" && !event.nativeEvent?.isComposing) { event.preventDefault(); moveMatch(event.shiftKey ? -1 : 1); } } }),
+          h("span", { role:"status" }, (matches.length ? matchIndex + 1 : 0) + "/" + matches.length),
+          h("button", { disabled:!matches.length, title:"命中清单", "aria-label":"命中清单", onClick:()=>setPicker({mode:"matches",key:searchKey}) }, "☷"),
+          h("button", { disabled:!matches.length, title:"上一处", "aria-label":"上一处匹配", onClick:()=>moveMatch(-1) }, "↑"),
+          h("button", { disabled:!matches.length, title:"下一处", "aria-label":"下一处匹配", onClick:()=>moveMatch(1) }, "↓"),
+          h("button", { title:"关闭查找", "aria-label":"关闭查找", onClick:toggleSearch }, h(IconCloseOutline16))) : null,
+        historyShifted ? h("small",{role:"status"},"较早输出已移出缓存，已重新计算匹配") : null,
+        port && ["ssh","telnet","serial"].includes(activeSession?.kind) && !activeSession.disconnected && activeSession.environmentId && activeEnvironment ? h("div", {className:"ro-port"},
+          activeEnvironment.portMapping ? h("button", {onClick:openApiProposal}, "端口 " + port + " · 生成 API 草稿") :
+          h("button", {title:"在 API 环境中配置关联终端和路径模板后可生成 GET 草稿",onClick:async()=>{
+            try {await navigator.clipboard.writeText(matchedText); setActionNotice("已复制当前行");}
+            catch {setActionNotice("复制失败，请在终端中选择原文复制");}
+          }}, "端口 " + port + " · 复制原文")) : null,
         activeSession ? h("div", { className: "dsh-remote-ops__screen", role: "tabpanel", id: terminalPanelId, "aria-labelledby": terminalTabId(activeTerminalId), "data-focused": inputFocused, onClick: () => { if (!window.getSelection()?.toString()) terminalInputRef.current?.focus(); }, onContextMenu: openTerminalMenu, onKeyDown: terminalKeyDown, onPaste: handleTerminalPaste },
-          h("pre", { className: "dsh-remote-ops__output", ref: outputRef, style: { fontSize: preferences.fontSize, whiteSpace: preferences.wrap && !terminalUsesGrid(terminalScreen) ? "pre-wrap" : "pre", overflowWrap: preferences.wrap && !terminalUsesGrid(terminalScreen) ? "anywhere" : "normal" }, tabIndex: 0, "aria-label": "终端输出", onWheel: markUserScrollIntent, onPointerDown: markUserScrollIntent, onScroll: (event) => { const node = event.currentTarget; rememberScroll(node); const nearBottom = node.scrollHeight - node.scrollTop - node.clientHeight < 48; if (userScrollIntent.current) stickToBottom.current = nearBottom; else if (nearBottom) stickToBottom.current = true; if (nearBottom) setUnreadOutput(false); } }, terminalOutputView),
+          h("pre", { className: "dsh-remote-ops__output", ref: outputRef, style: { fontSize: preferences.fontSize, whiteSpace: preferences.wrap && !terminalUsesGrid(terminalScreen) ? "pre-wrap" : "pre", overflowWrap: preferences.wrap && !terminalUsesGrid(terminalScreen) ? "anywhere" : "normal" }, tabIndex: 0, "aria-label": "终端输出", onWheel: markUserScrollIntent, onPointerDown: markUserScrollIntent, onScroll: (event) => { const node = event.currentTarget; rememberScroll(node); const nearBottom = node.scrollHeight - node.scrollTop - node.clientHeight < 48; if (userScrollIntent.current) stickToBottom.current = nearBottom; else if (nearBottom) stickToBottom.current = true; if (matchRow !== undefined) stickToBottom.current = false; if (nearBottom) setUnreadOutput(false); } }, terminalOutputView),
           terminalInputCapture,
           unreadOutput ? h("button", { className: "dsh-remote-ops__newOutput", onClick: jumpToLatest, title: "回到最新输出" }, "↓ 新输出") : null,
         ) : h("div", { className: "dsh-remote-ops__screen dsh-remote-ops__screenEmpty", onClick: () => terminalInputRef.current?.focus(), onContextMenu: openTerminalMenu, onKeyDown: terminalKeyDown, onPaste: handleTerminalPaste }, h("div", { className: "dsh-remote-ops__empty" }, h("div", null, h("div", { style: { fontSize: "22px", marginBottom: "8px" } }, "›_"), h("div", null, terminalReady ? "输入 ssh [user@]host 并按 Enter 连接，或从环境抽屉选择环境。" : "本地终端尚未就绪，可通过 + 按需新建"), pendingSshInput ? h("pre", { className: "dsh-remote-ops__pendingCommand" }, pendingSshInput) : null)), terminalInputCapture, h("div", { className: "dsh-remote-ops__screenHint" }, terminalReady ? "输入 SSH 命令 · Enter 连接" : "本地终端尚未就绪，可通过 + 按需新建")),
@@ -3027,6 +3246,8 @@ window.__ModuleLoader__.load({
           h("button", {className:"dsh-remote-ops__headAction","aria-label":"设置","aria-expanded":!!settingsTab,onClick:()=>settingsTab?closeSettings():openSettings()},h(IconSettingsOutline16,{"aria-hidden":true}),"设置")),
         actionNotice ? h("div", { className: "dsh-remote-ops__notice", role: "status", "data-error": actionNotice.includes("失败") }, actionNotice) : null,
         error ? h("div", { className: "dsh-remote-ops__error", role: "alert" }, h("div", { className: "dsh-remote-ops__errorBody" }, requestErrorDetails(error), /AUTH|credential|password|认证/i.test(error) ? h("button", { onClick: () => { openEnvironments("ssh"); if (activeEnvironment) openEnvironmentForm(activeEnvironment); } }, "检查环境凭据") : /OWNER|SESSION_REQUIRED/.test(error) ? h("button", { disabled: !sessionId, onClick: () => void workspaceAction({ action: "activate" }) }, "绑定当前会话") : h("button", { onClick: () => void refreshNow() }, "刷新状态")), h("button", { className: "dsh-remote-ops__errorClose", "aria-label": "关闭错误", onClick: () => setError("") }, h(IconCloseOutline16))) : null,
+        picker && workspaceVisible && module === "terminal" ? h(TerminalPicker, { key:sessionId, picker, tabs, pins, togglePin, activeTerminalId,
+          go:selectTerminal, close:()=>setPicker(null), searchKey, matches, matchIndex, terminalOutput, updateSearch, terminalFrames, sessionId }) : null,
         panelQuestion, pasteView, choicesView, diagnosticsView,
         commandTarget ? h(CommandDialog, { key: sessionId + ":" + commandTarget.sessionId, sessionId, target: commandTarget, onClose: () => setCommandTarget(null) }) : null,
         h("div", { className: "dsh-remote-ops__workspace" }, environmentDrawer,
@@ -3039,7 +3260,7 @@ window.__ModuleLoader__.load({
           clipboardMenuView,
           h("div",{className:"dsh-remote-ops__moduleHost",hidden:module!=="desktop"||diagnosticsOpen||!!settingsTab},desktopVisited?h(DesktopWorkspacePanel,{key:sessionId,sessionId,environments:snapshot.environments,environmentControl:environmentControl("desktop"),visible:module==="desktop"&&!diagnosticsOpen&&!settingsTab}):null),
           h("div",{className:"dsh-remote-ops__moduleHost",hidden:!(settingsTab==="browser"||module==="browser"&&!diagnosticsOpen&&!settingsTab),role:settingsTab==="browser"?"tabpanel":undefined,id:"settings-panel-"+uiKey+"-browser","aria-labelledby":settingsTab==="browser"?"settings-tab-"+uiKey+"-browser":undefined},browserVisited?h(BrowserWorkspacePanel,{key:sessionId,sessionId,environmentControl:environmentControl("browser"),visible:module==="browser"&&!diagnosticsOpen&&!settingsTab,settings:settingsTab==="browser"}):null),
-          h("div",{className:"dsh-remote-ops__moduleHost",hidden:module!=="api"||diagnosticsOpen||!!settingsTab},apiVisited?h(ApiWorkspacePanel,{key:sessionId,sessionId,environmentControl:environmentControl("api"),sshEnvironments:snapshot.environments.filter(env=>(env.transport??"ssh")==="ssh"),mode:drawer&&environmentKind==="api"?"environments":"workspace",environmentTarget,createPortal,onEnvironmentKeyDown:environmentKeyDown,onManage:()=>openEnvironments("api"),onUse:()=>{setModule("api");if(!drawerDocked)setDrawer(false);},askPanel}):null),
+          h("div",{className:"dsh-remote-ops__moduleHost",hidden:module!=="api"||diagnosticsOpen||!!settingsTab},apiVisited?h(ApiWorkspacePanel,{key:sessionId,sessionId,proposal:apiProposal && module==="api" && apiProposal.sessionId===sessionId && apiProposal.stream===searchKey && activeSession?.environmentId===apiProposal.environment && !activeSession.disconnected ? apiProposal : null, clearProposal:()=>setApiProposal(null),environmentControl:environmentControl("api"),sshEnvironments:snapshot.environments,mode:drawer&&environmentKind==="api"?"environments":"workspace",environmentTarget,createPortal,onEnvironmentKeyDown:environmentKeyDown,onManage:()=>openEnvironments("api"),onUse:()=>{setModule("api");if(!drawerDocked)setDrawer(false);},askPanel}):null),
           h("div", { className: "dsh-remote-ops__fileHost", hidden: module !== "sftp" || diagnosticsOpen || !!settingsTab }, sftpWorkspace),
           quickPanel)));
 
@@ -3048,6 +3269,15 @@ window.__ModuleLoader__.load({
     // Shared, local UI state for SSH and API environment management.
     function createEnvironmentManager(React) {
       const { createElement: h, useEffect, useRef, useState } = React;
+      function readIds(key) {
+        try {
+          const ids = JSON.parse(localStorage.getItem(key));
+          return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [];
+        } catch { return []; }
+      }
+      function writeIds(key, ids) {
+        try { localStorage.setItem(key, JSON.stringify(ids)); } catch { /* Keep the in-memory list. */ }
+      }
       const style = `
         .dsh-remote-ops__environmentManager{container-type:inline-size;position:relative;min-width:0;color:var(--ro-text);font-size:13px}
         .dsh-remote-ops__environmentTop{display:flex;align-items:center;gap:8px;margin-bottom:14px}
@@ -3099,9 +3329,15 @@ window.__ModuleLoader__.load({
         .dsh-remote-ops__environmentDrawer .dsh-remote-ops__environmentMobileGroup{position:sticky;top:30px;z-index:2;background:var(--ro-bg);padding-bottom:8px;margin-bottom:0}
         .dsh-remote-ops__environmentDrawer .dsh-remote-ops__environmentColumns{min-height:0}
         .dsh-remote-ops__environmentDrawer .dsh-remote-ops__environmentMeta{font-size:12px;font-variant-numeric:tabular-nums}
+        .dsh-remote-ops__envFilter{display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:5px 0}
+        .dsh-remote-ops__envFilter button{padding:3px 8px;font-size:12px;border-color:transparent;background:transparent;min-height:28px}
+        .dsh-remote-ops__envFilter button[aria-pressed=true]{background:color-mix(in srgb,var(--ro-accent) 10%,var(--ro-bg));color:var(--ro-accent);font-weight:600}
+        .dsh-remote-ops__environmentRow .dsh-remote-ops__star{font-size:17px;min-width:26px;line-height:1;padding:3px;background:none;border:0}
+        .dsh-remote-ops__star[aria-pressed=true]{color:var(--ro-accent)}
+        .dsh-remote-ops__environmentBatch{flex-wrap:wrap}
         @media(pointer:coarse){.dsh-remote-ops__environmentManager button{min-height:40px}.dsh-remote-ops__environmentManager input,.dsh-remote-ops__environmentManager select{font-size:16px}}
       `;
-      return function EnvironmentManager({ kind, environments, groups, search, onSearch, group, onGroup, busy, hidden, ask, onCreate, onCreateGroup, onRenameGroup, onDeleteGroup, onEdit, onPrimary, primaryLabel, primaryDisabled, onTest, extraActions, onDelete, describe, renderDetails }) {
+      return function EnvironmentManager({ kind, environments, groups, search, onSearch, group, onGroup, busy, hidden, ask, onCreate, onCreateGroup, onRenameGroup, onDeleteGroup, onEdit, onPrimary, primaryLabel, primaryDisabled, onTest, extraActions, onDelete, describe, renderDetails, isActive, recentId }) {
         const [batch, setBatch] = useState(false), [selected, setSelected] = useState([]), [pending, setPending] = useState(false);
         const [menu, setMenu] = useState(null), [notice, setNotice] = useState('');
         const groupListId = React.useId();
@@ -3115,29 +3351,58 @@ window.__ModuleLoader__.load({
         const [searchCollapsed, setSearchCollapsed] = useState([]);
         const root = useRef(null), trigger = useRef(null), alive = useRef(true), deleting = useRef(false);
         const title = kind === 'ssh' ? '终端环境' : 'API', locked = busy || pending;
+        const favKey = 'remote-ops.favorites.' + kind, recentKey = 'remote-ops.recent.' + kind;
+        const [favorites, setFavorites] = useState(() => readIds(favKey));
+        const [recent, setRecent] = useState(() => readIds(recentKey));
+        const [undo, setUndo] = useState([]);
+        const [filter, setFilter] = useState('all');
+        const updateFavorites = (ids, added = []) => {
+          setFavorites(ids); writeIds(favKey, ids); setUndo(added);
+        };
+        useEffect(() => {
+          if (!recentId) return;
+          const next = [recentId, ...recent.filter(id => id !== recentId)].slice(0, 15);
+          setRecent(next); writeIds(recentKey, next);
+        }, [recentId]);
+        const favoriteBatch = () => {
+          const additions = visible.map(env => env.id).filter(id => selected.includes(id) && !favorites.includes(id));
+          updateFavorites([...favorites, ...additions], additions);
+          setNotice(additions.length ? '已新增 ' + additions.length + ' 个收藏' : '所选环境均已收藏');
+          setBatch(false); setSelected([]);
+        };
         const query = search.trim().toLowerCase();
-        const collapsed = query ? searchCollapsed : savedCollapsed;
-        const sections = new Map((group ? [group] : groups).map(name => [name, []]));
+        const words = query.split(/\s+/);
+        const filtering = query || filter !== 'all';
+        const collapsed = filtering ? searchCollapsed : savedCollapsed;
+        const sections = new Map((filter === 'recent' ? [] : group ? [group] : groups).map(name => [name, []]));
         const visible = [];
-        for (const env of environments) {
+        const ordered = filter === 'recent' ? recent.map(id => environments.find(env => env.id === id)).filter(Boolean) : environments;
+        for (const env of ordered) {
+          if (filter === 'favorites' && !favorites.includes(env.id)) continue;
+          if (filter === 'active' && !isActive?.(env)) continue;
           const name = env.group || 'default';
           if (group && name !== group) continue;
-          if (query && ![env.name, name, describe(env)].join(' ').toLowerCase().includes(query)) continue;
+          const fields = [env.name, name, describe(env)].join(' ').toLowerCase();
+          if (query && !words.every(word => fields.includes(word))) continue;
           if (!sections.has(name)) sections.set(name, []);
           sections.get(name).push(env);
           if (!collapsed.includes(name)) visible.push(env);
         }
-        const shownGroups = [...sections].filter(([, items]) => !query || items.length);
+        const shownGroups = [...sections].filter(([, items]) => !filtering || items.length);
         const visibleKeys = visible.map(env => env.id).join('\n');
         const toggleGroup = name => {
           const next = collapsed.includes(name) ? collapsed.filter(item => item !== name) : [...collapsed, name];
-          if (query) { setSearchCollapsed(next); return; }
+          if (filtering) { setSearchCollapsed(next); return; }
           setSavedCollapsed(next);
           try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Storage is optional. */ }
         };
         useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-        useEffect(() => { setMenu(null); setSelected([]); setSearchCollapsed([]); if (hidden) setBatch(false); }, [search, group, hidden]);
-        useEffect(() => { setSelected(ids => { const next = ids.filter(id => visible.some(env => env.id === id)); return next.length === ids.length ? ids : next; }); }, [visibleKeys]);
+        useEffect(() => { setMenu(null); setSearchCollapsed([]); if (hidden) { setBatch(false); setSelected([]); } }, [search, group, hidden, filter]);
+        useEffect(() => {
+          const allowed=new Set(visible.map(env=>env.id));
+          const next=selected.filter(id=>allowed.has(id));
+          if(next.length!==selected.length){setSelected(next);setNotice('已取消 '+(selected.length-next.length)+' 个不在当前结果中的选择');}
+        }, [visibleKeys]);
         useEffect(() => { if (group && !groups.includes(group)) onGroup(''); }, [group, groups.join('\n')]);
         const dismiss = (focus = false) => { setMenu(null); if (focus) trigger.current?.focus(); };
         useEffect(() => {
@@ -3183,18 +3448,25 @@ window.__ModuleLoader__.load({
           batch ? h('input', { type: 'checkbox', 'aria-label': '选择环境 ' + env.name, checked: selected.includes(env.id), disabled: locked, onChange: e => setSelected(ids => e.target.checked ? [...ids, env.id] : ids.filter(id => id !== env.id)) }) : null,
           h('div', null, h('div', { className: 'dsh-remote-ops__envName dsh-remote-ops__environmentName', title: env.name }, kind === 'ssh' ? h('span', { className: 'dsh-remote-ops__dot', 'data-connected': !!env.connectionCount, 'aria-hidden': true }) : null, h('span', null, env.name)), h('small', { className: 'dsh-remote-ops__environmentMeta', title: describe(env) }, describe(env))),
           !batch ? h('div', { className: 'dsh-remote-ops__environmentActions' },
-            h('button', { type: 'button', disabled: locked || primaryDisabled?.(env), onClick: () => onPrimary(env) }, primaryLabel),
+            h('button', { type: 'button', className: 'dsh-remote-ops__star', disabled: locked, 'aria-pressed': favorites.includes(env.id),
+              'aria-label': '收藏 ' + env.name, title: favorites.includes(env.id) ? '取消收藏' : '收藏',
+              onClick: () => updateFavorites(favorites.includes(env.id) ? favorites.filter(id => id !== env.id) : [...favorites, env.id]) }, favorites.includes(env.id) ? '★' : '☆'),
+            h('button', { type: 'button', disabled: locked || primaryDisabled?.(env), onClick: () => onPrimary(env) }, kind === 'ssh' && isActive?.(env) ? '切换' : primaryLabel),
             h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', 'aria-label': '更多环境操作 ' + env.name, 'aria-expanded': menu?.key === env.id, disabled: locked, onClick: e => showMenu(e, env.id, [{ label: '编辑', run: () => onEdit(env) }, ...(onTest ? [{ label: '测试连接', run: () => onTest(env) }] : []), ...(extraActions?.(env) ?? []), { label: '删除环境', danger: true, run: () => void remove([env]) }]) }, '⋯')) : null,
           !batch && renderDetails ? renderDetails(env) : null);
         return h('section', { className: 'dsh-remote-ops__environmentManager', 'aria-label': title + ' 环境管理列表', ref: root, hidden },
           h('style', null, style),
           h('div', { className: 'dsh-remote-ops__environmentTop' }, h('input', { type: 'search', 'aria-label': '搜索 ' + title + ' 环境', placeholder: '搜索名称、分组或地址', value: search, disabled: pending, onChange: e => onSearch(e.target.value) }), h('button', { type: 'button', className: 'dsh-remote-ops__primaryAction', disabled: locked, onClick: () => onCreate(group) }, kind === 'ssh' ? '+ 环境' : '新建 API 环境')),
+          h('div', { className: 'dsh-remote-ops__envFilter', role: 'group', 'aria-label': '环境快捷筛选' },
+            [['all','全部'], ['favorites','收藏'], ['recent','最近'], ['active',kind === 'ssh' ? '已连接' : '已登录']].map(([value,label]) =>
+              h('button', { key:value, type:'button', disabled:locked, 'aria-pressed':filter===value, onClick:()=>setFilter(value) }, label)),
+            undo.length ? h('button', {type:'button', onClick:()=>{ updateFavorites(favorites.filter(id => !undo.includes(id))); setNotice('已撤销本次收藏'); }}, '撤销收藏') : null),
           h('div', { className: 'dsh-remote-ops__environmentMobileGroup' }, h('select', { 'aria-label': title + ' 环境分组', value: group, disabled: locked, onChange: e => selectGroup(e.target.value) }, h('option', { value: '' }, '全部分组'), groups.map(name => h('option', { key: name, value: name }, name))), createGroup),
           h('div', { className: 'dsh-remote-ops__environmentColumns' },
             h('nav', { className: 'dsh-remote-ops__environmentGroups', 'aria-label': title + ' 分组' }, ['', ...groups].map(name => h('button', { type: 'button', key: name, 'aria-label': '筛选分组 ' + (name || '全部分组'), 'aria-pressed': group === name, disabled: locked, onClick: () => selectGroup(name) }, h('span', null, name || '全部分组'), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, environments.filter(env => !name || env.group === name).length))), createGroup),
             h('div', { className: 'dsh-remote-ops__environmentList' },
               h('div', { className: 'dsh-remote-ops__environmentListHead' }, h('strong', null, group || '全部环境'), groupEntries.length ? h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', 'aria-label': '分组操作 ' + group, 'aria-expanded': menu?.key === 'group', disabled: locked, onClick: e => showMenu(e, 'group', groupEntries, environments.some(env => env.group === group) ? '分组内仍有环境，仅空分组可删除。' : '') }, '⋯') : null, h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', disabled: locked, onClick: () => { setBatch(!batch); setSelected([]); setNotice(''); dismiss(); } }, batch ? '完成' : '批量管理')),
-              batch ? h('div', { className: 'dsh-remote-ops__environmentBatch' }, h('label', null, h('input', { type: 'checkbox', 'aria-label': '选择当前结果', disabled: locked || !visible.length, checked: !!visible.length && visible.every(env => selected.includes(env.id)), onChange: e => setSelected(e.target.checked ? visible.map(env => env.id) : []) }), '已选 ' + selected.length), h('button', { type: 'button', className: 'dsh-remote-ops__dangerAction', disabled: locked || !selected.length, onClick: () => void remove(visible.filter(env => selected.includes(env.id))) }, pending ? '删除中…' : `删除所选（${selected.length}）`)) : null,
+              batch ? h('div', { className: 'dsh-remote-ops__environmentBatch' }, h('label', null, h('input', { type: 'checkbox', 'aria-label': '选择当前结果', disabled: locked || !visible.length, checked: !!visible.length && visible.every(env => selected.includes(env.id)), onChange: e => setSelected(e.target.checked ? visible.map(env => env.id) : []) }), '已选 ' + selected.length), h('button', { type:'button', disabled:locked || !selected.length, onClick:favoriteBatch }, '收藏所选'), h('button', { type: 'button', className: 'dsh-remote-ops__dangerAction', disabled: locked || !selected.length, onClick: () => void remove(visible.filter(env => selected.includes(env.id))) }, pending ? '删除中…' : `删除所选（${selected.length}）`)) : null,
               shownGroups.map(([name, items], index) => {
                 const expanded = !collapsed.includes(name);
                 const id = groupListId + '-group-' + index;
@@ -3203,7 +3475,7 @@ window.__ModuleLoader__.load({
                     h('span', null, name), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, items.length)),
                   h('div', { id, hidden: !expanded }, expanded && (items.length ? items.map(renderRow) : h('div', { className: 'dsh-remote-ops__environmentEmpty' }, '此分组还没有环境'))));
               }),
-              !shownGroups.length ? h('div', { className: 'dsh-remote-ops__environmentEmpty' }, query ? '没有匹配的环境' : '还没有环境，可点击上方新增。') : null,
+              !shownGroups.length ? h('div', { className: 'dsh-remote-ops__environmentEmpty' }, filtering ? '没有匹配的环境' : '还没有环境，可点击上方新增。', filtering ? h('button',{type:'button',onClick:()=>{onSearch('');onGroup('');setFilter('all');}},'清除筛选') : null) : null,
               notice ? h('div', { className: 'dsh-remote-ops__environmentNotice', role: 'status' }, notice) : null)),
           menu ? h('div', { className: 'dsh-remote-ops__environmentMenu', role: 'group', 'aria-label': '环境管理操作', style: { left: menu.left, top: menu.top } }, menu.entries.map(item => h('button', { type: 'button', key: item.label, className: item.danger ? 'dsh-remote-ops__dangerAction' : undefined, disabled: locked || item.disabled, onClick: () => { dismiss(true); void item.run(); } }, item.label)), menu.hint ? h('small', null, menu.hint) : null) : null);
       };
@@ -3232,9 +3504,52 @@ window.__ModuleLoader__.load({
       }
       return {rows,more:stack.length>0};
     }
+    // Compare only the retained, redacted response bodies. Do not replay a device request.
+    function comparableRecord(records,detail) {
+      if(!detail || !detail.url || detail.kind!=='request' || detail.state!=='completed' || detail.truncated || detail.url?.includes('[redacted]')) return;
+      const index=records.findIndex(r=>r.id===detail.id);
+      if(index>=0)return records.slice(index+1).find(r=>r.kind==='request' && r.environment===detail.environment &&
+        r.url===detail.url && r.path===detail.path && r.method===detail.method && r.state==='completed' && !r.truncated);
+    }
+    function responseChanges(previous,current) {
+      const rows=[];
+      let budget=5000,limited=false;
+      const type=value=>value===null?'null':Array.isArray(value)?'array':typeof value;
+      function visit(a,b,path,depth){
+        if(limited)return;
+        if(--budget<0 || depth>48 || rows.length>=200){limited=true;return;}
+        if(a===b)return;
+        if(type(a)===type(b) && a!==null && typeof a==='object'){
+          for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
+            visit(Object.hasOwn(a,key)?a[key]:undefined,Object.hasOwn(b,key)?b[key]:undefined,jsonPointerChild(path,key),depth+1);
+            if(limited)break;
+          }
+        }else rows.push({path,kind:a===undefined?'新增':b===undefined?'移除':'变化',before:a,after:b});
+      }
+      visit(previous,current,'',0);
+      return {rows,limited};
+    }
+    const apiDraftTarget=({baseUrl,sshEnvironmentId,portPathTemplate})=>({baseUrl,sshEnvironmentId,portPathTemplate});
+    function portMappings(environments,proposal) {
+      if(!proposal?.environment || !Number.isSafeInteger(proposal.port) || proposal.port<1 || proposal.port>999999)return [];
+      return environments.filter(env=>env.sshEnvironmentId===proposal.environment && env.portPathTemplate)
+        .map(env=>({env,path:env.portPathTemplate.replace('{port}',String(proposal.port))}));
+    }
+    function historyDraft(detail,env){
+      if(!env || env.id!==detail?.environment || detail.kind!=='request' || detail.state==='running' || !detail.url?.startsWith(env.baseUrl+'/'))return;
+      // Never copy query parameters, bodies or per-request headers from history.
+      const path=detail.path.split('?')[0];
+      if(!path || path.includes('[redacted]') || detail.url.split('?')[0]!==new URL(path.replace(/^\//,''),env.baseUrl+'/').href)return;
+      return {environment:env.id,path,method:detail.method,headers:'{}',body:'',expectedTarget:apiDraftTarget(env)};
+    }
+
     function createApiPanel(React, request, EnvironmentManager) {
       const {createElement:h,useState,useEffect,useCallback,useRef}=React;
       const style=`
+        .ro-api__note,.ro-api__compare{border-inline-start:3px solid var(--ro-accent);background:var(--ro-soft);padding:8px 10px;border-radius:5px;display:grid;gap:6px;overflow-wrap:anywhere;font-size:12px}
+        .ro-api__compare>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;padding:5px 0;border-bottom:1px solid var(--ro-border)}
+        .ro-api__compare>div>code{grid-column:2;white-space:pre-wrap;word-break:break-word}.ro-api__note button{height:auto;white-space:normal;overflow-wrap:anywhere}
+
         .ro-api{display:flex;flex-direction:column;gap:14px;padding:16px;min-width:0;height:100%;overflow:auto;box-sizing:border-box}
         .ro-api__bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ro-api__bar>select{flex:1;min-width:120px}.ro-api select{border:1px solid var(--dsw-alias-border-l3,#d8dce5);border-radius:7px;background:var(--dsw-alias-bg-base,#fff);color:inherit;padding:7px;font:inherit;max-width:100%}
         .ro-api h2{font-size:21px;font-weight:600;letter-spacing:-.5px;margin:12px 0 8px}.ro-api p{color:var(--dsw-alias-label-secondary,#667085);margin:6px 0;line-height:1.7;font-size:12px}.ro-api__eyebrow{font-size:11px;letter-spacing:1.2px;color:var(--dsw-alias-label-secondary,#667085)}
@@ -3260,7 +3575,7 @@ window.__ModuleLoader__.load({
             h('span',{className:'ro-api__jsonValue','data-type':row.value===null?'null':typeof row.value},row.container?(Array.isArray(row.value)?'['+row.count+']':'{'+row.count+'}')+(row.depthLimited?' · 更深内容见原文':''):JSON.stringify(row.value)))),
           tree.more?h('div',null,h('p',null,'已显示 '+limit+' 个节点，可收起分支或查看原文。'),limit<2000?h('button',{type:'button',onClick:()=>setLimit(n=>Math.min(n+500,2000))},'显示更多节点'):null):null);
       }
-      return function ApiPanel({sessionId,sshEnvironments=[],mode='workspace',onManage,onUse,askPanel,environmentTarget,createPortal,onEnvironmentKeyDown,environmentControl}) {
+      return function ApiPanel({sessionId,proposal,clearProposal,sshEnvironments=[],mode='workspace',onManage,onUse,askPanel,environmentTarget,createPortal,onEnvironmentKeyDown,environmentControl}) {
         const [draft,setDraft]=useState(()=>drafts.get(sessionId)??{environment:'',method:'GET',path:'',body:'',headers:'{}'});
         const [data,setData]=useState({environments:[],sessions:[],records:[]});
         const [error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
@@ -3270,7 +3585,29 @@ window.__ModuleLoader__.load({
         useEffect(()=>{if(!manage)setPassword('');},[manage]);
         const [detailId,setDetailId]=useState(''),[detail,setDetail]=useState(null),alive=useRef(true);
         const endpoint='/api/dsh-remote-ops/api',query='?sessionId='+encodeURIComponent(sessionId??'');
-        const patch=values=>setDraft(current=>({...current,...values}));
+        const [undo,setUndo]=useState(null),[comparison,setComparison]=useState(null);
+        const patch=values=>{setUndo(null);setDraft(current=>{
+          const next={...current,...values};
+          if(Object.hasOwn(values,'environment')){delete next.expectedTarget;delete next.expectedSource;}
+          return next;
+        });};
+        const applyDraft=next=>{if(next){setUndo(draft);setDraft(next);clearProposal?.();setError('');}};
+        const earlier=comparableRecord(data.records,detail);
+        const compare=async()=>{
+          if(!earlier)return;
+          const key=detail.id;
+          const token={key,loading:true};
+          setComparison(token);
+          const done=result=>{if(alive.current)setComparison(old=>old===token?{key,...result}:old);};
+          try{
+            const previous=await request(endpoint+query+'&requestId='+encodeURIComponent(earlier.id));
+            const a=previous.response?.body,b=detail.response?.body;
+            if(!a || !b || typeof a!=='object' || typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))
+              return done({message:'仅可对比同类型的完整 JSON 对象或数组'});
+            done({...responseChanges(a,b),time:new Date(previous.startedAt).toLocaleTimeString()});
+          }catch{done({message:'历史记录不可用，请重新选择'});}
+        };
+        useEffect(()=>setComparison(null),[detailId]);
         useEffect(()=>{drafts.set(sessionId,draft);if(drafts.size>50)drafts.delete(drafts.keys().next().value);},[sessionId,draft]);
         const refresh=useCallback(async()=>{try{const next=await request(endpoint+query);if(alive.current){setData(next);setLoading(false);}}catch(err){if(alive.current){setError(err.message);setLoading(false);}}},[query]);
         useEffect(()=>{alive.current=true;let timer;const tick=async()=>{await refresh();if(alive.current)timer=setTimeout(tick,1500);};void tick();return()=>{alive.current=false;clearTimeout(timer);};},[refresh]);
@@ -3296,8 +3633,8 @@ window.__ModuleLoader__.load({
         }catch(err){setError(err.message);}};
         const execute=async kind=>{if(!selected)return;try{
           const args={environment:selected.id,requestId:(kind==='login'?'login-':'request-')+crypto.randomUUID()};
-          if(kind!=='login'){args.method=draft.method;args.path=draft.path;args.headers=JSON.parse(draft.headers||'{}');if(draft.body.trim())args.body=JSON.parse(draft.body);}
-          setResultTab('response');
+          if(kind!=='login'){if(draft.expectedTarget)args.expectedTarget=draft.expectedTarget;if(draft.expectedSource)args.expectedSource=draft.expectedSource;args.method=draft.method;args.path=draft.path;args.headers=JSON.parse(draft.headers||'{}');if(draft.body.trim())args.body=JSON.parse(draft.body);}
+          setResultTab('response');setUndo(null);
           const result=await post({action:kind,args});if(result&&alive.current){setDetailId(result.id);setDetail(result);}
         }catch(err){setError('JSON 格式错误：'+err.message);}};
         const exportRecords=async()=>{setBusy(true);try{
@@ -3309,16 +3646,22 @@ window.__ModuleLoader__.load({
         const formView=form?h('form',{className:'ro-api__card',onSubmit:save},
           h('header',null,h('strong',null,form.id?'编辑 API 环境':'新建 API 环境')),
           h('div',{className:'ro-api__form'},field('API 环境名称','name',{required:true}),field('API 分组','group'),field('Base URL','baseUrl',{required:true,placeholder:'https://device.example/api/v1',wide:true}),
-            h('label',null,'关联 SSH 环境（可选）',h('select',{'aria-label':'关联 SSH 环境',value:form.sshEnvironmentId,onChange:e=>setForm({...form,sshEnvironmentId:e.target.value})},h('option',{value:''},'独立 API 环境'),sshEnvironments.map(env=>h('option',{key:env.id,value:env.id},env.name)))),field('超时（毫秒）','timeoutMs',{type:'number',min:100,max:120000}),
+            h('label',null,'关联终端环境（可选）',h('select',{'aria-label':'关联终端环境',value:form.sshEnvironmentId,onChange:e=>setForm({...form,sshEnvironmentId:e.target.value,portPathTemplate:''})},h('option',{value:''},'独立 API 环境'),sshEnvironments.map(env=>h('option',{key:env.id,value:env.id},env.name)))),field('超时（毫秒）','timeoutMs',{type:'number',min:100,max:120000}),
+            form.sshEnvironmentId?field('端口 GET 草稿路径（可选）','portPathTemplate',{wide:true,placeholder:'/interfaces/{port}'}):null,
             h('label',null,'认证方式',h('select',{'aria-label':'API 认证方式',value:form.auth.mode,onChange:e=>setForm({...form,auth:{...form.auth,mode:e.target.value}})},h('option',{value:'token'},'登录获取 Token'),h('option',{value:'cookie'},'登录获取 Cookie'),h('option',{value:'none'},'无需登录'))),
             form.auth.mode!=='none'?h(React.Fragment,null,authField('登录路径','loginPath','login'),authField('API 用户名','username'),h('label',null,'API 密码',h('input',{type:'password',autoComplete:'new-password','aria-label':'API 密码',value:password,onChange:e=>setPassword(e.target.value),placeholder:form.auth.passwordRef?'已配置；留空保持':'保存到 DSH 凭据'})),authField('密码凭据引用（可选）','passwordRef','已有 DSH 凭据名'),h('label',null,'登录格式',h('select',{'aria-label':'登录格式',value:form.auth.bodyFormat,onChange:e=>setForm({...form,auth:{...form.auth,bodyFormat:e.target.value}})},h('option',{value:'json'},'JSON'),h('option',{value:'form'},'Form'))),form.auth.mode==='token'?authField('Token JSON Pointer','tokenPointer','/data/token'):authField('Session Cookie 名称','cookieName','sid')):null,
             h('details',{className:'ro-api__wide'},h('summary',null,'请求头与高级登录配置'),textArea('API 公共请求头',form.headersText,value=>setForm({...form,headersText:value})),textArea('API 高级配置',form.advancedText,value=>setForm({...form,advancedText:value}),8),h('p',null,'支持 auth.usernameField / passwordField、tokenSource / tokenResponseHeader、headerName / prefix、successPointer / successValue、csrfCookie / csrfHeader，以及 headerRefs 和 caPem。'))),
           h('p',null,'配置修改后需重新登录。密码留空保留；Token 与 Cookie 仅在当前对话、本次 DSH 进程中保存。'),h('div',{className:'ro-api__formActions'},h('button',{className:'ro-api__primary',type:'submit',disabled:busy},busy?'保存中…':'保存 API 环境'),button('取消',()=>{setForm(null);setPassword('');}))):null;
+        const mappings=portMappings(data.environments,proposal);
+        const reuse=historyDraft(detail,data.environments.find(env=>env.id===detail?.environment));
+        const display=value=>value===undefined?'（无）':JSON.stringify(value).slice(0,320);
+        const diff=comparison?.key===detail?.id?comparison:null;
         const responseBody=detail?.response&&Object.hasOwn(detail.response,'body')?detail.response.body:detail?.response;
         const httpBadge=code=>code?h('span',{className:'ro-api__http','data-kind':code>=200&&code<300?'ok':code>=400?'error':'other'},'HTTP '+code):null;
         const notices=h(React.Fragment,null,error?h('div',{className:'ro-api__error',role:'alert'},error,button('刷新',()=>{setError('');void refresh();})):null,loading?h('div',{role:'status'},'正在读取 API 环境…'):null);
         const environments=h('section',{className:'ro-api ro-api--environments','aria-label':'API 环境管理',hidden:!manage,onKeyDown:onEnvironmentKeyDown},manage?notices:null,formView??h(EnvironmentManager,{
             kind:'api',environments:data.environments,groups:[...new Set(data.environments.map(env=>env.group))].sort(),search:envSearch,onSearch:setEnvSearch,group:envGroup,onGroup:setEnvGroup,busy,hidden:!manage,ask:askPanel,
+            recentId:selected?.id, isActive:env=>data.sessions.some(s=>s.environment===env.id),
             onCreate:()=>edit(),onEdit:edit,onPrimary:env=>{patch({environment:env.id});onUse?.();},primaryLabel:'使用',
             onDelete:async env=>{const value=await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'environment.delete',environment:env.id,sessionId})});if(alive.current){await refresh();if(value.result?.deleted&&draft.environment===env.id)patch({environment:''});}return !!value.result?.deleted;},
             describe:env=>env.baseUrl+' · '+(env.auth.mode==='none'?'无需登录':data.sessions.some(session=>session.environment===env.id)?'已登录':'未登录'),
@@ -3328,6 +3671,13 @@ window.__ModuleLoader__.load({
           environmentTarget&&createPortal?createPortal(environments,environmentTarget):environments,
           h('div',{hidden:manage&&!environmentTarget,className:'ro-api__work'},
             h('div',{className:'ro-api__bar'},environmentControl,h('select',{'aria-label':'API 环境',value:draft.environment,onChange:e=>patch({environment:e.target.value})},h('option',{value:''},'选择 API 环境'),data.environments.map(env=>h('option',{value:env.id,key:env.id},env.group+' / '+env.name))),selected?badge(loggedIn?'completed':'idle',selected.auth.mode==='none'?'无需登录':loggedIn?'已登录':'未登录'):null,selected&&selected.auth.mode!=='none'?button(loggedIn?'重新登录':'登录',()=>void execute('login'),{disabled:busy||!sessionId}):null),
+            proposal&&!loading?h('div',{className:'ro-api__note'},
+              h('strong',null,proposal.source+' · 端口 '+proposal.port+' · 核对目标后生成草稿'),
+              mappings.length?mappings.map(({env,path})=>button(env.name+' · GET '+env.baseUrl+path,()=>applyDraft({environment:env.id,path,method:'GET',headers:'{}',body:'',expectedTarget:apiDraftTarget(env),expectedSource:{terminalId:proposal.terminalId,streamId:proposal.streamId}}),{key:env.id,disabled:busy})):
+                h('div',null,'未配置关联环境和端口路径。',button('复制原文',async()=>{try{await navigator.clipboard.writeText(proposal.text);clearProposal?.();}catch{setError('无法调用剪贴板，请回终端选择原文复制');}})),
+              button('取消',clearProposal)):null,
+            undo?h('div',{className:'ro-api__note',role:'status'},'草稿已替换，尚未发送。未带入查询参数、请求头或正文。',button('撤回草稿',()=>{setDraft(undo);setUndo(null);})):null,
+            draft.expectedTarget&&selected?h('small',null,'草稿目标 · '+draft.expectedTarget.baseUrl):null,
             !loading&&!data.environments.length?h('div',{className:'ro-api__empty'},h('h2',null,'从一个 API 环境开始'),h('p',null,'保存地址与登录配置，Agent 和你共享请求过程与响应。'),button('新建 API 环境',()=>edit(),{className:'ro-api__primary'})):null,
             selected?h('div',{className:'ro-api__request'},h('div',{className:'ro-api__endpoint',title:'请求由 DSH 主机发送'},selected.baseUrl),
               h('div',{className:'ro-api__requestLine'},h('select',{'aria-label':'HTTP 方法',value:draft.method,onChange:e=>patch({method:e.target.value})},['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS'].map(method=>h('option',{key:method},method))),h('input',{'aria-label':'API 请求路径',value:draft.path,onChange:e=>patch({path:e.target.value}),placeholder:'volumes?limit=20',spellCheck:false}),button(busy?'执行中…':'发送',()=>void execute('request'),{'aria-label':'发送请求',className:'ro-api__primary',disabled:busy||!draft.path||!sessionId||(selected.auth.mode!=='none'&&!loggedIn)})),
@@ -3335,6 +3685,13 @@ window.__ModuleLoader__.load({
             h('div',{className:'ro-api__results'},h('div',{className:'ro-api__resultTabs',role:'tablist','aria-label':'API 结果'},[['response','响应'],['history','记录']].map(([id,label],index)=>button(label,()=>setResultTab(id),{key:id,id:'api-result-tab-'+sessionId+'-'+id,role:'tab','aria-selected':resultTab===id,'aria-controls':'api-result-'+sessionId+'-'+id,tabIndex:resultTab===id?0:-1,onKeyDown:event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?1:1-index;setResultTab(next?'history':'response');event.currentTarget.parentElement.children[next]?.focus();}}}))),
               h('div',{hidden:resultTab!=='history',role:'tabpanel',id:'api-result-'+sessionId+'-history','aria-labelledby':'api-result-tab-'+sessionId+'-history'},h('header',null,h('small',null,'当前对话 · 最近 100 条'),button('导出记录',()=>void exportRecords(),{disabled:busy||!data.records.length})),h('div',{className:'ro-api__history'},data.records.map(record=>button(h(React.Fragment,null,h('b',null,record.kind==='login'?'LOGIN':record.method),h('span',null,record.path,h('small',null,record.environmentName+' · '+new Date(record.startedAt).toLocaleTimeString())),badge(record.state,(record.httpStatus?record.httpStatus+' · ':'')+statusLabel(record.state))),()=>{if(detailId!==record.id)setDetail(null);setDetailId(record.id);setResultTab('response');},{key:record.id,className:'ro-api__row','aria-pressed':detailId===record.id}))),!data.records.length?h('div',{className:'ro-api__empty'},'请求执行后会出现在这里。'):null,h('p',null,'DSH 重启后清空，可导出保存。')),
               h('div',{hidden:resultTab!=='response',role:'tabpanel',id:'api-result-'+sessionId+'-response','aria-labelledby':'api-result-tab-'+sessionId+'-response'},detail?h('div',{'aria-label':'API 响应详情'},
+                h('div',{className:'ro-api__bar'},h('small',{style:{overflowWrap:'anywhere'}},detail.environmentName+' · '+detail.method+' '+detail.path+' · '+new Date(detail.startedAt).toLocaleTimeString()),
+                  reuse?button('用作草稿',()=>applyDraft(reuse),{disabled:busy,title:'切换到原环境，仅复制方法和路径'}):null,
+                  earlier?button('对比上次',()=>void compare(),{disabled:diff?.loading}):detail.kind==='request'?h('small',null,'暂无同环境、方法和路径的完整成功记录可对比'):null),
+                diff?h('section',{className:'ro-api__compare','aria-label':'响应差异'},
+                  diff.loading?'正在读取本地记录…':diff.message||('与 '+diff.time+' 对比 · '+(diff.rows.length?diff.rows.length+' 项差异':'未发现差异')),
+                  diff.rows?.map(row=>h('div',{key:row.path},h('b',null,row.kind),h('strong',null,row.path),h('code',null,display(row.before)+' → '+display(row.after)))),
+                  diff.limited?h('small',null,'对比已达上限，仅列出部分结果'):null,button('收起对比',()=>setComparison(null))):null,
                 h('header',null,h('div',{className:'ro-api__bar'},httpBadge(detail.httpStatus),badge(detail.state),h('small',null,(detail.durationMs??0)+' ms')),responseBody!==undefined?h('select',{'aria-label':'响应格式',value:responseFormat,onChange:e=>setResponseFormat(e.target.value)},h('option',{value:'tree'},'JSON 树'),h('option',{value:'raw'},'原文')):null),
                 detail.httpStatus>=200&&detail.httpStatus<300?h('p',{className:'ro-api__businessNote'},'请检查业务结果'):null,
                 h('div',{className:'ro-api__meta'},detail.id),detail.note?h('div',{className:'ro-api__error'},detail.state==='unknown'?'结果未知：设备可能已执行。请先查询设备状态，不要直接重复下发。':detail.note):null,detail.error?h('p',null,detail.error):null,
@@ -3347,6 +3704,17 @@ window.__ModuleLoader__.load({
     const ApiWorkspacePanel = createApiPanel(React, request, EnvironmentManager);
     // END generated API client
     // BEGIN generated desktop client
+    function desktopFrameKey(frame) {
+      return frame?.desktopId&&frame?.instanceId?JSON.stringify([frame.desktopId,frame.instanceId]):null;
+    }
+    function desktopDraftSources(drafts,frame) {
+      const key=desktopFrameKey(frame);
+      return key?[...drafts].reverse().filter(([id,value])=>id!==key && value.desktopId===frame.desktopId && value.title===frame.title):[];
+    }
+    function desktopFrameReady(frame,desktopId,confirmed,now=Date.now()) {
+      return !!(frame?.snapshotId && frame.screenshot && confirmed && frame.desktopId===desktopId &&
+        desktopFrameKey(frame)===confirmed && now>=frame.receivedAt && now-frame.receivedAt<=10000);
+    }
     function desktopPoint(frame,rect,clientX,clientY) {
       if(!frame||!rect.width||!rect.height)return null;
       const scale=Math.min(rect.width/frame.width,rect.height/frame.height),width=frame.width*scale,height=frame.height*scale;
@@ -3380,36 +3748,74 @@ window.__ModuleLoader__.load({
       `;
       return function DesktopPanel({sessionId,environments=[],visible=true,environmentControl}) {
         const [state,setState]=useState({sessions:[],selected:null,localAvailable:true}),[environment,setEnvironment]=useState('local'),[windowsSession,setWindowsSession]=useState(''),[sessions,setSessions]=useState([]);
-        const [observation,setObservation]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[showLaunch,setShowLaunch]=useState(false),[showConnect,setShowConnect]=useState(false),[path,setPath]=useState(''),[args,setArgs]=useState(''),[text,setText]=useState(''),[events,setEvents]=useState([]);
+        const [observation,setObservation]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[showLaunch,setShowLaunch]=useState(false),[showConnect,setShowConnect]=useState(false),[path,setPath]=useState(''),[args,setArgs]=useState(''),[drafts,setDrafts]=useState(()=>new Map()),[confirmed,setConfirmed]=useState(null),[events,setEvents]=useState([]);
         const alive=useRef(true),busyRef=useRef(false),canvas=useRef(null),image=useRef(null),currentRef=useRef(),observationRef=useRef(),visibleRef=useRef(visible),refreshing=useRef(false),inputQueue=useRef(Promise.resolve()),queued=useRef(0);
         visibleRef.current=visible;observationRef.current=observation;
         const current=state.sessions.find(s=>s.desktopId===state.selected);currentRef.current=current;
+        const generation=useRef(0),verified=useRef(null),lastTarget=useRef(null);
+        const key=desktopFrameKey(observation);
+        const text=drafts.get(key)?.text??'';
+        const setText=(value,onlyIf)=>setDrafts(previous=>{
+          if(!key || (onlyIf!==undefined && previous.get(key)?.text!==onlyIf))return previous;
+          const next=new Map(previous);next.delete(key);
+          if(value)next.set(key,{text:value,title:observation.title,desktopId:observation.desktopId,pid:observation.pid,windowId:observation.windowId,at:Date.now()});
+          if(next.size>24)next.delete(next.keys().next().value);
+          return next;
+        });
+        const [draftChoice,setDraftChoice]=useState('');
+        const alternatives=desktopDraftSources(drafts,observation);
+        const oldDraft=alternatives.find(([id])=>id===draftChoice)?.[1];
+        useEffect(()=>setDraftChoice(''),[key]);
+        const confirmKey=value=>{verified.current=value;setConfirmed(value);};
+        const showFrame=(frame,explicit=false)=>{
+          const newKey=desktopFrameKey(frame);
+          const old=observationRef.current;
+          if(!newKey || !frame.screenshot)confirmKey(null);
+          else if(explicit || !lastTarget.current)confirmKey(newKey);
+          else if(newKey!==lastTarget.current || !desktopFrameReady(old,frame.desktopId,verified.current))confirmKey(null);
+          if(newKey)lastTarget.current=newKey;
+          const next=frame?{...frame,receivedAt:Date.now()}:null;
+          observationRef.current=next;setObservation(next);
+        };
+        const ready=desktopFrameReady(observation,current?.desktopId,confirmed);
+        useEffect(()=>{
+          if(!ready)return;
+          const timer=setTimeout(()=>confirmKey(null),Math.max(0,10001+observation.receivedAt-Date.now()));
+          return()=>clearTimeout(timer);
+        },[observation,ready]);
         const post=(action,values={})=>request('/api/dsh-remote-ops/desktop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,action,args:values})});
         const refresh=async()=>{
-          if(refreshing.current)return;refreshing.current=true;
+          if(refreshing.current||busyRef.current)return;refreshing.current=true;const ticket=generation.current;
           try {
-            const next=await request('/api/dsh-remote-ops/desktop?'+new URLSearchParams({sessionId}));if(!alive.current)return;setState(next);if(!next.localAvailable)setEnvironment(previous=>previous==='local'?'':previous);
+            const next=await request('/api/dsh-remote-ops/desktop?'+new URLSearchParams({sessionId}));if(!alive.current||ticket!==generation.current)return;setState(next);if(!next.localAvailable)setEnvironment(previous=>previous==='local'?'':previous);
             const selected=next.sessions.find(s=>s.desktopId===next.selected);
-            if(visibleRef.current&&selected?.status==='connected'&&!busyRef.current){let frame;try{frame=await post('observe',{desktopId:selected.desktopId,listOnly:!selected.target});}catch(cause){if(!/DESKTOP_WINDOW_NOT_FOUND/.test(cause.message))throw cause;frame=await post('observe',{desktopId:selected.desktopId,listOnly:true});frame.captureError='原窗口暂未就绪或已关闭，请从窗口列表选择。';}if(alive.current){setObservation(frame);setError(frame.captureError??'');}}
-          }catch(cause){if(alive.current){setError(cause.message);setObservation(null);}}finally{refreshing.current=false;}
+            if(visibleRef.current&&selected?.status==='connected'&&!busyRef.current){let frame;try{frame=await post('observe',{desktopId:selected.desktopId,listOnly:!selected.target});}catch(cause){if(!/DESKTOP_WINDOW_NOT_FOUND/.test(cause.message))throw cause;frame=await post('observe',{desktopId:selected.desktopId,listOnly:true});frame.captureError='原窗口暂未就绪或已关闭，请从窗口列表选择。';}if(alive.current&&ticket===generation.current){showFrame(frame);setError(frame.captureError??'');}}
+          }catch(cause){if(alive.current&&ticket===generation.current){setError(cause.message);showFrame(null);}}finally{refreshing.current=false;}
         };
         useEffect(()=>{alive.current=true;void refresh();const timer=setInterval(()=>void refresh(),1600);return()=>{alive.current=false;clearInterval(timer);};},[sessionId]);
-        const run=async(work)=>{if(busyRef.current)return;busyRef.current=true;setBusy(true);setError('');try{return await work();}catch(cause){if(alive.current)setError(cause.message);return null;}finally{busyRef.current=false;if(alive.current){setBusy(false);void refresh();}}};
+        const run=async(work)=>{if(busyRef.current)return;generation.current++;busyRef.current=true;setBusy(true);setError('');try{return await work();}catch(cause){if(alive.current)setError(cause.message);return null;}finally{busyRef.current=false;if(alive.current){setBusy(false);void refresh();}}};
         const act=step=>{
-          const intended=currentRef.current,seen=observationRef.current;if(!intended||!seen?.snapshotId)return Promise.resolve(null);
+          const intended=currentRef.current,seen=observationRef.current;const expected=desktopFrameKey(seen);
+          const valid=()=>alive.current&&visibleRef.current&&currentRef.current?.desktopId===intended?.desktopId&&
+            desktopFrameReady(seen,intended?.desktopId,verified.current)&&desktopFrameKey(observationRef.current)===expected;
+          if(!valid()){confirmKey(null);return Promise.resolve(null);}
           if(queued.current>=8){setError('输入队列已满，请等待当前操作完成');return Promise.resolve(null);}queued.current++;
           const pending=inputQueue.current.then(async()=>{
             while(alive.current&&busyRef.current)await new Promise(resolve=>setTimeout(resolve,30));
-            if(!alive.current||!visibleRef.current||currentRef.current?.desktopId!==intended.desktopId)return null;
+            if(!valid())return null;
             return run(async()=>{
-              const snapshot=['keys','text'].includes(step.action)?await post('observe',{desktopId:intended.desktopId,windowId:seen.windowId}):seen;
-              const result=await post('act',{desktopId:intended.desktopId,requestId:id(),snapshotId:snapshot.snapshotId,steps:[step]});
-              if(result.status!=='completed')throw new Error(result.results?.at(-1)?.message??'操作未完成，请检查当前窗口');
-              const next=await post('observe',{desktopId:intended.desktopId});if(alive.current){observationRef.current=next;setObservation(next);}return result;
+              const snapshot=['keys','text'].includes(step.action)?await post('observe',{desktopId:intended.desktopId}):seen;
+              if(!valid()||desktopFrameKey(snapshot)!==expected){
+                if(alive.current)confirmKey(null);
+                throw new Error('窗口已变化，未发送。请重新获取画面并确认目标。');
+              }
+              const result=await post('act',{desktopId:intended.desktopId,requestId:id(),snapshotId:snapshot.snapshotId,expectedInstanceId:seen.instanceId,steps:[step]});
+              if(result.status!=='completed'){confirmKey(null);throw new Error(result.results?.at(-1)?.message??'操作未完成，请检查当前窗口');}
+              const next=await post('observe',{desktopId:intended.desktopId});if(alive.current)showFrame(next);return result;
             });
           }).finally(()=>{queued.current--;});inputQueue.current=pending.catch(()=>{});return pending;
         };
-        const connect=()=>run(async()=>{const result=await post('connect',{environment,...(windowsSession?{windowsSessionId:Number(windowsSession)}:{})});setObservation(null);setSessions([]);setShowConnect(false);return result;});
+        const connect=()=>run(async()=>{const result=await post('connect',{environment,...(windowsSession?{windowsSessionId:Number(windowsSession)}:{})});showFrame(null);setSessions([]);setShowConnect(false);return result;});
         const inspect=()=>run(async()=>{const result=await post('inspect',{environment});setSessions(result.sessions??[]);if(result.sessions?.length===1)setWindowsSession(String(result.sessions[0].sessionId));});
         const exportLogs=()=>run(async()=>{const result=await post('export',{all:true});const link=document.createElement('a');link.href=result.url;link.download=result.filename;link.click();});
         const keyboard=event=>{
@@ -3420,7 +3826,13 @@ window.__ModuleLoader__.load({
           if(!event.ctrlKey&&!event.altKey&&event.key.length===1)return;
           event.preventDefault();void act({action:'keys',keys:[event.ctrlKey?'CTRL':null,event.altKey?'ALT':null,event.shiftKey?'SHIFT':null,key].filter(Boolean).join('+')});
         };
-        const imageData=current&&current.status!=='disconnected'?observation?.screenshot:null;
+        const imageData=current&&current.status!=='disconnected'&&current.desktopId===observation?.desktopId?observation?.screenshot:null;
+        const recheck=()=>run(async()=>{
+          const frame=await post('observe',{desktopId:current.desktopId});
+          const same=key&&desktopFrameKey(frame)===key;
+          showFrame(frame,!!same);
+          if(!same) setError('目标已变化，请核对新窗口后再次确认。');
+        });
         const available=environments.filter(e=>e.platform==='windows');
         const openForm=showLaunch?h('form',{className:'dsh-remote-ops__desktopForm',onSubmit:event=>{event.preventDefault();void run(async()=>{const result=await post('launch',{desktopId:current.desktopId,requestId:id(),path,args:args===''?[]:args.split(/\r?\n/)});setShowLaunch(false);return result;});}},
           h('label',null,'程序路径',h('input',{'aria-label':'Windows 程序路径',value:path,onChange:e=>setPath(e.target.value),placeholder:'C:\\Program Files\\App\\App.exe',required:true})),
@@ -3432,14 +3844,21 @@ window.__ModuleLoader__.load({
             h('div',{className:'dsh-remote-ops__desktopBar'},environmentControl,h('select',{'aria-label':'桌面环境',value:environment,onChange:e=>{setEnvironment(e.target.value);setSessions([]);setWindowsSession('');}},state.localAvailable?h('option',{value:'local'},'本机 Windows'):h('option',{value:''},'选择 Windows 环境'),available.map(e=>h('option',{key:e.id,value:e.id},e.name))),h('button',{disabled:busy||!environment,onClick:connect},busy?'连接中…':'连接桌面'),h('button',{disabled:busy||!environment,onClick:inspect},'检查会话')),
             sessions.length?h('select',{'aria-label':'Windows 登录会话',value:windowsSession,onChange:e=>setWindowsSession(e.target.value)},h('option',{value:''},'选择登录会话'),sessions.map(s=>h('option',{key:s.sessionId,value:s.sessionId,disabled:s.state!=='active'},`${s.user} · 会话 ${s.sessionId} · ${s.state}`))):null):
           h('div',{className:'dsh-remote-ops__desktopBar'},environmentControl,
-            state.sessions.length>1?h('select',{'aria-label':'桌面连接',value:state.selected,onChange:e=>void run(async()=>{await post('select',{desktopId:e.target.value});setObservation(null);})},state.sessions.map(s=>h('option',{key:s.desktopId,value:s.desktopId},s.environment+' · '+s.info.sessionId))):null,
-            h('select',{'aria-label':'桌面窗口',value:observation?.windowId??'',onChange:e=>void run(async()=>{const frame=await post('observe',{desktopId:current.desktopId,windowId:e.target.value});setObservation(frame);})},h('option',{value:''},'选择软件窗口'),(observation?.windows??[]).map(w=>h('option',{key:w.windowId,value:w.windowId},w.title))),
+            state.sessions.length>1?h('select',{'aria-label':'桌面连接',value:state.selected,onChange:e=>void run(async()=>{await post('select',{desktopId:e.target.value});showFrame(null);})},state.sessions.map(s=>h('option',{key:s.desktopId,value:s.desktopId},s.environment+' · '+s.info.sessionId))):null,
+            h('select',{'aria-label':'桌面窗口',disabled:busy,value:observation?.windowId??'',onChange:e=>void run(async()=>{const frame=await post('observe',{desktopId:current.desktopId,windowId:e.target.value});showFrame(frame,true);})},h('option',{value:''},'选择软件窗口'),(observation?.windows??[]).map(w=>h('option',{key:w.windowId,value:w.windowId},w.title+' · PID '+w.pid+' · #'+w.windowId))),
             h('button',{disabled:busy||current.status==='disconnected',onClick:()=>setShowLaunch(v=>!v)},'打开应用'),h('button',{disabled:!imageData,onClick:()=>canvas.current?.requestFullscreen?.()},'全屏'),
-            h('details',null,h('summary',null,'更多'),h('div',{className:'dsh-remote-ops__desktopBar'},h('button',{onClick:()=>setShowConnect(true)},'连接其他环境'),h('button',{onClick:()=>void run(async()=>{const result=await post('export',{all:true});const link=document.createElement('a');link.href=result.url;link.download=result.filename;link.click();})},'导出本会话桌面日志'),h('button',{disabled:busy||current.status==='busy',onClick:()=>void run(async()=>{await post('disconnect',{desktopId:current.desktopId});setObservation(null);})},'断开连接')))),
+            h('details',null,h('summary',null,'更多'),h('div',{className:'dsh-remote-ops__desktopBar'},h('button',{onClick:()=>setShowConnect(true)},'连接其他环境'),h('button',{onClick:()=>void run(async()=>{const result=await post('export',{all:true});const link=document.createElement('a');link.href=result.url;link.download=result.filename;link.click();})},'导出本会话桌面日志'),h('button',{disabled:busy||current.status==='busy',onClick:()=>void run(async()=>{await post('disconnect',{desktopId:current.desktopId});showFrame(null);})},'断开连接')))),
           error?h('div',{className:'dsh-remote-ops__desktopMessage',role:'status'},error):null,openForm,
-          h('div',{className:'dsh-remote-ops__desktopCanvas',ref:canvas},imageData?h('img',{ref:image,src:'data:'+imageData.mimeType+';base64,'+imageData.data,alt:'目标 Windows 软件窗口',tabIndex:0,onKeyDown:keyboard,onClick:event=>{const point=desktopPoint(imageData,event.currentTarget.getBoundingClientRect(),event.clientX,event.clientY);if(point){event.currentTarget.focus({preventScroll:true});void act({action:'click',...point});}}}):h('div',{className:'dsh-remote-ops__desktopEmpty'},h('strong',null,current?'选择窗口，开始操作':'操作真实的 Windows 软件'),current?'从上方选择已打开的软件，或打开应用。':'连接已登录、解锁的桌面。首次连接会部署随包执行器；你与 Agent 共享同一个窗口。')),
-          current&&imageData?h('form',{className:'dsh-remote-ops__desktopEntry',onSubmit:event=>{event.preventDefault();if(text)void act({action:'text',text}).then(result=>{if(result)setText('');});}},h('textarea',{'aria-label':'桌面输入内容',value:text,onChange:e=>setText(e.target.value),placeholder:'输入文字，点击发送到窗口',onCompositionStart:()=>{},onKeyDown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form.requestSubmit();}}}),h('button',{type:'submit',disabled:busy||!text},'发送'),h('button',{type:'button',disabled:busy,onClick:()=>void act({action:'keys',keys:'ENTER'})},'Enter')):null,
-          h('div',{className:'dsh-remote-ops__desktopStatus',role:'status'},h('i',{className:'dsh-remote-ops__desktopDot','data-state':busy?'busy':current?.status??'disconnected'}),h('span',null,current?`${current.info.user??''} · 会话 ${current.info.sessionId}`:'未连接'),h('span',null,busy||current?.status==='busy'?'正在操作':observation?.observedAt?'画面 '+new Date(observation.observedAt).toLocaleTimeString():'')),
+          imageData&&!ready?h('div',{className:'dsh-remote-ops__desktopMessage'},'画面已过期或窗口发生变化，请确认当前目标。 ',
+            h('button',{type:'button',disabled:busy,onClick:()=>void recheck()},'重新获取并确认窗口')):null,
+          imageData&&ready&&!text&&alternatives.length?h('div',{className:'dsh-remote-ops__desktopBar'},
+            h('select',{'aria-label':'同名窗口草稿来源',value:oldDraft?draftChoice:'',onChange:e=>setDraftChoice(e.target.value)},
+              h('option',{value:''},'选择同名窗口的草稿…'),
+              alternatives.map(([id,item])=>h('option',{key:id,value:id},'PID '+item.pid+' · #'+item.windowId+' · '+new Date(item.at).toLocaleTimeString()))),
+            h('button',{type:'button',disabled:!oldDraft||busy,onClick:()=>{setText(oldDraft.text);setDraftChoice('');}},'取回草稿，不发送')):null,
+          h('div',{className:'dsh-remote-ops__desktopCanvas',ref:canvas},imageData?h('img',{ref:image,src:'data:'+imageData.mimeType+';base64,'+imageData.data,alt:'目标 Windows 软件窗口',tabIndex:ready?0:-1,'aria-disabled':!ready,onKeyDown:ready?keyboard:undefined,onClick:event=>{if(!ready)return;const point=desktopPoint(imageData,event.currentTarget.getBoundingClientRect(),event.clientX,event.clientY);if(point){event.currentTarget.focus({preventScroll:true});void act({action:'click',...point});}}}):h('div',{className:'dsh-remote-ops__desktopEmpty'},h('strong',null,current?'选择窗口，开始操作':'操作真实的 Windows 软件'),current?'从上方选择已打开的软件，或打开应用。':'连接已登录、解锁的桌面。首次连接会部署随包执行器；你与 Agent 共享同一个窗口。')),
+          current&&imageData?h('form',{className:'dsh-remote-ops__desktopEntry',onSubmit:event=>{event.preventDefault();if(text&&ready&&!busy)void act({action:'text',text}).then(result=>{if(result)setText('',text);});}},h('textarea',{'aria-label':'桌面输入内容',value:text,onChange:e=>setText(e.target.value),placeholder:'输入文字，点击发送到窗口',onCompositionStart:()=>{},onKeyDown:e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form.requestSubmit();}}}),h('button',{type:'submit',disabled:busy||!ready||!text},'发送'),h('button',{type:'button',disabled:busy||!ready,onClick:()=>void act({action:'keys',keys:'ENTER'})},'Enter')):null,
+          h('div',{className:'dsh-remote-ops__desktopStatus',role:'status'},h('i',{className:'dsh-remote-ops__desktopDot','data-state':busy?'busy':current?.status??'disconnected'}),h('span',null,current?`${current.info.user??''} · 会话 ${current.info.sessionId}`:'未连接'),h('span',null,busy||current?.status==='busy'?'正在操作':observation?.observedAt?(observation.title||'')+' · PID '+observation.pid+' · 画面 '+new Date(observation.observedAt).toLocaleTimeString():'')),
           current?h('details',{className:'dsh-remote-ops__desktopRecords',onToggle:event=>{if(event.currentTarget.open)void post('read',{desktopId:current.desktopId}).then(result=>{if(alive.current)setEvents(result.events);}).catch(e=>setError(e.message));}},h('summary',null,'操作记录'),h('ol',null,events.map((event,index)=>h('li',{key:index},new Date(event.at).toLocaleTimeString()+' · '+(event.action??event.event)+(event.status?' · '+event.status:'')+(event.message?' · '+event.message:''))))):null);
       };
     }

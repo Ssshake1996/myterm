@@ -138,3 +138,16 @@ test("transfer preview describes both conflict files without writing anything", 
   assert.equal(await readFile(join(target, "large.bin"), "utf8"), "old");
   assert.deepEqual(manager.list("one"), []);
 });
+
+test("keep both reserves pending names and preserves bytes, including nested files",async t=>{
+  const {source,target,manager,request}=await fixture(t);
+  for(const root of [source,target])await mkdir(join(root,'folder'));
+  for(const [file,content] of [['a.txt','new'],['a (1).txt','mine']])await writeFile(join(source,'folder',file),content);
+  await writeFile(join(target,'folder','a.txt'),'original');
+  const task=manager.start('owner',{...request,names:['folder'],conflict:'rename'});
+  await manager.wait('owner',task.id);
+  const saved=manager.list('owner')[0];assert.equal(saved.status,'completed');
+  assert.equal(saved.items.find(item=>item.name==='folder/a.txt').savedAs,'folder/a (2).txt');
+  for(const [file,content] of [['a.txt','original'],['a (1).txt','mine'],['a (2).txt','new']])
+    assert.equal(await readFile(join(target,'folder',file),'utf8'),content);
+});

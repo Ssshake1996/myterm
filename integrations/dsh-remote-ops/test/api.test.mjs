@@ -164,3 +164,58 @@ test('timeout/cancellation after dispatch are unknown, never replayed, large res
   const large=await ws.request('a',{environment:env.id,requestId:'large',path:'large'}); assert.equal(large.truncated,true); assert.ok(JSON.stringify(large).length<300000);
   const before=calls.length; const aborted=new AbortController(); aborted.abort(); await assert.rejects(ws.request('a',{environment:env.id,requestId:'pre',path:'items'},{signal:aborted.signal})); assert.equal(calls.length,before);
 });
+
+import {apiDraftTarget,comparableRecord,historyDraft,portMappings,responseChanges} from '../lib/api-client.js';
+
+test('draft templates require exact linked environment and fixed relative paths. Stale drafts never dispatch',async t=>{
+  const {ws,baseUrl,calls}=await fixture(t);
+  const input={name:'Mapped',baseUrl,auth:{mode:'none'},sshEnvironmentId:'device',portPathTemplate:'/ports/{port}'};
+  for(const portPathTemplate of ['/a','//example.org/{port}','/../{port}','/a/{port}?key=s','/{port}/{port}','/ports/{port}#x'])
+    await assert.rejects(ws.save({...input,portPathTemplate}));
+  await assert.rejects(ws.save({...input,sshEnvironmentId:''}));
+  const env=await ws.save(input),expectedTarget=apiDraftTarget(env);
+  assert.deepEqual(portMappings([env],{environment:'other',port:84}),[]);
+  assert.equal(portMappings([env],{environment:'device',port:84})[0].path,'/ports/84');
+  assert.equal(portMappings([env],{environment:'device',port:'../bad'}).length,0);
+  assert.equal(portMappings([env,{...env,id:'second'}],{environment:'device',port:84}).length,2);
+  await ws.save({id:env.id,portPathTemplate:'/other/{port}'});
+  await assert.rejects(ws.request('a',{requestId:'one',environment:env.id,path:'/ports/84',expectedTarget}),/API_TARGET_CHANGED/);
+  assert.deepEqual(calls,[]);
+});
+
+test('history only restores path and method and compares matching completed snapshots in reverse order',()=>{
+  const env={id:'edge',baseUrl:'https://lab/v1'};
+  const record={id:'a',environment:'edge',kind:'request',method:'POST',path:'a?token=[redacted]',url:env.baseUrl+'/a?token=[redacted]',state:'completed',request:{headers:{user:'test'},body:'do not replay'}};
+  const draft=historyDraft(record,env);
+  assert.equal(draft.path,'a');assert.equal(draft.method,'POST');assert.equal(draft.headers,'{}');assert.equal(draft.body,'');
+  assert.equal(historyDraft({...record,kind:'login'},env),undefined);
+  assert.equal(historyDraft(record,{...env,baseUrl:'https://lab/v2'}),undefined);
+  assert.equal(comparableRecord([record,{...record,id:'b'}],record),undefined);
+  const current={...record,path:'a',url:env.baseUrl+'/a'};
+  for(const delta of [{kind:'login'},{method:'GET'},{truncated:true},{state:'failed'},{path:'b'},{environment:'e'},{url:'https://test/a'}]){
+    assert.equal(comparableRecord([current,{...current,id:'b',...delta}],current),undefined);
+  }
+  assert.equal(comparableRecord([current,{...current,id:'before'},{...current,id:'oldest'}],current).id,'before');
+  const {rows}=responseChanges({'a/b':null,prev:0,nested:[false]},{'a/b':0,now:null,nested:[false]});
+  assert.deepEqual(rows.map(r=>[r.kind,r.path]),[['变化','/a~1b'],['移除','/prev'],['新增','/now']]);
+  assert.equal(responseChanges([],Array(10000).fill(1)).limited,true);
+});
+
+test('a bound terminal GET draft fails closed after a connection change, even before a UI refresh',async t=>{
+  const {ws,baseUrl,calls}=await fixture(t);
+  const terminal={id:'node',host:'lab',port:22,username:'ops'};
+  const record={ownerId:'a',environment:terminal,session:{outputBuffer:{streamId:'run'},status:()=>({kind:'running'})}};
+  const env=await ws.save({name:'Linked',baseUrl,auth:{mode:'none'},sshEnvironmentId:'node',portPathTemplate:'/ports/{port}'});
+  const state={api:ws,findEnvironment:()=>terminal,sessions:new Map([['ssh1',record]]),resolveOwner:async()=>({id:'a'})};
+  let route;
+  registerApiRoutes({effect:f=>f(),connection:{fetch:{register:spec=>{route=spec;}}}},state);
+  const send=requestId=>route.fetch(new Request('http://localhost/api/dsh-remote-ops/api',{method:'POST',body:JSON.stringify({
+    sessionId:'a',action:'request',args:{requestId,environment:env.id,method:'GET',path:'/ports/84',
+      expectedSource:{terminalId:'ssh1',streamId:'run'},expectedTarget:apiDraftTarget(env)}})}));
+  assert.equal((await send('manual')).status,200);
+  record.session.outputBuffer.streamId='replaced';
+  assert.equal((await (await send('stale')).json()).code,'API_SOURCE_CHANGED');
+  state.sessions.clear();
+  assert.equal((await (await send('closed')).json()).code,'API_SOURCE_CHANGED');
+  assert.equal(calls.length,1);
+});
