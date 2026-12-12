@@ -79,7 +79,7 @@ export function registerRoutes(ctx, state) {
       const sessionId = new URL(request.url).searchParams.get("sessionId");
       const agent = sessionId ? ctx.agents.get(sessionId) : undefined;
       await state.ready;
-      return Response.json(agent ? { ...state.snapshot(agent), bound: true } : state.catalog(), { headers: { "Cache-Control": "no-store" } });
+      return Response.json(agent ? { ...state.snapshot(agent), agentCommands: state.agentCommandView(agent), bound: true } : state.catalog(), { headers: { "Cache-Control": "no-store" } });
     },
   });
   registerRoute(ctx, state, "dsh-remote-ops terminal route", {
@@ -97,7 +97,13 @@ export function registerRoutes(ctx, state) {
       if (offset !== undefined && (!Number.isSafeInteger(offset) || offset < 0)) return Response.json({ error: "REMOTE_OFFSET_INVALID" }, { status: 400 });
       const agent = sessionId ? ctx.agents.get(sessionId) : undefined;
       if (!isLocalSessionId(target) && !agent) return Response.json({ error: "REMOTE_SESSION_NOT_ACTIVE" }, { status: 404 });
-      try { await state.ready; return Response.json(await state.terminalOutput(agent, target, offset, waitMs, request.signal, url.searchParams.get("streamId")), { headers: { "Cache-Control": "no-store" } }); } catch (error) { return Response.json({ error: summarizeError(error), code: error?.code }, { status: 400, headers: { "Cache-Control": "no-store" } }); }
+      try {
+        await state.ready;
+        const frame = await state.terminalOutput(agent, target, offset, waitMs, request.signal, url.searchParams.get("streamId"));
+        const latest = agent && state.agentCommandRuns?.size && state.agentCommandView(agent).at(-1);
+        if (latest) frame.agentCommandStamp = latest.startedAt + ":" + latest.status;
+        return Response.json(frame, { headers: { "Cache-Control": "no-store" } });
+      } catch (error) { return Response.json({ error: summarizeError(error), code: error?.code }, { status: 400, headers: { "Cache-Control": "no-store" } }); }
     },
   });
   registerRoute(ctx, state, "dsh-remote-ops update route", {

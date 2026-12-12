@@ -18,6 +18,14 @@
 
 These screenshots show v0.9.2 installed in real DSH 0.2.0-rc.2; the installed package matches the official Release SHA256. A deterministic test provider drives real tools against isolated local SSH, web and API services.
 
+## Run a command on a saved Windows host (v0.23.0)
+
+> Use Remote Ops on “Windows Lab” to report the hostname, free space on C: and the Spooler service status. Read only.
+
+Save a Windows SSH environment in **终端 → 环境** and verify OpenSSH access. Name the environment and task in chat. The Agent can call `remote_command_execute` directly. Remote Ops opens a terminal tab or reuses the only matching tab in this conversation. The collapsible **Agent** area shows the command, live text output, errors and exit code without taking over terminal input.
+
+Batch, PowerShell and Python scripts can use a remote working directory. Independent commands authenticate a separate SSH connection. If several tabs match, select an exact session. Verify remote state after interruption before retrying. [Configuration and script examples](integrations/dsh-remote-ops/WINDOWS.md)
+
 ## From a terminal alarm to the API response (v0.22.1)
 
 1. Search terminal or API environments with space-separated terms in either order. A single letter in a multi-term search must match a separate token, so searching for “production A” excludes B even if both accounts are admin. Filter by favorites, recent use or connection status. Undo removes only the stars just added by the batch.
@@ -177,14 +185,14 @@ For a 404, first identify whether the failed URL is `/api/dsh-remote-ops/state` 
 
 ## Manual intranet HTTP/HTTPS updates
 
-The current stable release is v0.22.1. It adds session search, API drafts and response comparison, transfer review and browser activity summaries. [Release notes](docs/releases/dsh-remote-ops-v0.22.1.md)
+The current stable release is v0.23.0. It adds command execution by saved Windows environment and live output. [Release notes](docs/releases/dsh-remote-ops-v0.23.0.md)
 
 Open Remote Ops → **设置 → 更新**, save a source, then choose **仅检查版本** (check only) or **检查并更新** (check and install). Choose the default GitHub Release source or an intranet HTTP/HTTPS URL. Clicking a button starts the check; a newer stable version can then be installed. Running and installed versions are shown separately. Compatible updates automatically activate when ongoing work finishes; the view reports the waiting reason and the resulting running version.
 
-Keep `latest.json`, `dsh-remote-ops-v0.22.1.tgz` and `SHA256SUMS-dsh-remote-ops-v0.22.1.txt` in the feed directory. Generate the manifest from the unchanged official release pair:
+Keep `latest.json`, `dsh-remote-ops-v0.23.0.tgz` and `SHA256SUMS-dsh-remote-ops-v0.23.0.txt` in the feed directory. Generate the manifest from the unchanged official release pair:
 
 ```sh
-node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.22.1.tgz
+node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.23.0.tgz
 ```
 
 The installed package also includes `scripts/create-update-manifest.mjs`. An optional second argument chooses an existing parent directory's `latest.json`, allowing version subdirectories. The script verifies checksum and package identity, refuses a lower version, and writes the manifest atomically. Upload the tgz/checksum first and publish the manifest last. Serve the directory over HTTP/HTTPS. GitHub Release provides the tgz and SHA256 checksum file.
@@ -303,7 +311,7 @@ XPath/CSS/role/label/text/placeholder, iframes, popups, optional saved login/flo
 Download the package from the [latest stable release](https://github.com/Ssshake1996/myterm/releases/latest), then run:
 
 ```powershell
-dsh plugin --profile web add .\dsh-remote-ops-v0.22.1.tgz
+dsh plugin --profile web add .\dsh-remote-ops-v0.23.0.tgz
 dsh web
 ```
 
@@ -350,15 +358,15 @@ the reference in the environment file.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass `
-  -File scripts/release-dsh-remote-ops.ps1 -Version 0.22.1
+  -File scripts/release-dsh-remote-ops.ps1 -Version 0.23.0
 ```
 
 The cross-platform implementation is `scripts/release-dsh-remote-ops.mjs`;
 the PowerShell command delegates to it.
 
 ```sh
-node scripts/release-dsh-remote-ops.mjs 0.22.1
-node scripts/release-dsh-remote-ops.mjs 0.22.1 --dry-run
+node scripts/release-dsh-remote-ops.mjs 0.23.0
+node scripts/release-dsh-remote-ops.mjs 0.23.0 --dry-run
 ```
 
 Before changing git, the script verifies the package, lockfile, runtime and

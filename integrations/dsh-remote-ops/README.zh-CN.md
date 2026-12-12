@@ -2,6 +2,14 @@
 
 面向 DeepSeek Harness 的终端、网页、Windows 桌面与 RESTful API 运维插件。用户与 Agent 共享可见终端、软件窗口、网页和请求记录，环境与凭据由插件及 DSH 服务统一管理。
 
+## 让 Agent 直接在远程 Windows 上执行命令（v0.23.0）
+
+> 用 Remote Ops 连接“测试 Windows”，查看 C 盘剩余空间和 Spooler 服务状态。只查询，报告机器名和结果。
+
+在 **终端 → 环境** 中保存一个 Windows SSH 环境，确认 OpenSSH 和账号可用。之后在对话中点名环境和任务即可。Agent 能直接调用 `remote_command_execute`，插件自动打开或复用当前对话的唯一连接标签。终端下方的 **Agent** 区域可以查看命令、输出、错误和退出码，折叠后仍可操作终端。
+
+批处理、PowerShell 和 Python 脚本都能指定远端工作目录。独立命令使用单独的 SSH 连接，交互式命令继续在原终端中运行。多个标签指向同一环境时先选定会话。断线或超时后先核对结果，插件不会自动重发。[配置与脚本示例](WINDOWS.md)
+
 ## 从终端告警查到 API 响应（v0.22.1）
 
 1. 在 **终端 → 环境** 输入 `核心交换 GW-05`，调换词序也能找到设备。组合搜索里的单个英文字母按独立词匹配，例如“生产 A”会排除仅在账号 admin 中出现 a 的其他环境。点击星标收藏，或在「批量管理」中收藏当前勾选的结果。撤销只移除本次新增的收藏。可按最近使用、已连接筛选，API 环境可按已登录筛选。
@@ -166,14 +174,14 @@ Remote Ops → **设置 → 更新**，选择并保存来源，点击 **仅检�
 ```text
 remote-ops/
   latest.json
-  dsh-remote-ops-v0.22.1.tgz
-  SHA256SUMS-dsh-remote-ops-v0.22.1.txt
+  dsh-remote-ops-v0.23.0.tgz
+  SHA256SUMS-dsh-remote-ops-v0.23.0.txt
 ```
 
 上传方先放入官方 tgz 和 SHA256，再运行随包脚本生成清单：
 
 ```sh
-node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.22.1.tgz
+node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.23.0.tgz
 ```
 
 已安装的包中脚本位于 `<plugin-root>/scripts/create-update-manifest.mjs`。可加第二个参数指定上级目录的 `latest.json`，从而把各版本保存在子目录；输出目录需已存在。脚本校验 SHA256、包名、版本和 bundle 后原子写入清单，拒绝覆盖更高版本。**先上传 tgz 和 SHA256，最后发布 latest.json**；将该目录发布到 HTTP/HTTPS 服务。GitHub Release 提供 tgz 和 SHA256 校验文件。
@@ -296,7 +304,7 @@ node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/ds
 使用 DSH 官方插件管理器安装 release 压缩包。包内的 `dsh.bundle.patch` 声明会自动把插件加入 profile，不需要手工复制 patch。
 
 ```sh
-dsh plugin --profile web add ./dsh-remote-ops-v0.22.1.tgz
+dsh plugin --profile web add ./dsh-remote-ops-v0.23.0.tgz
 dsh web
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: remote-ops-windows
-description: Operate Windows desktop and Server targets through Remote Ops OpenSSH environments, visible CMD or PowerShell terminals, independent scripts, SFTP and retained terminal logs. Use the plugin's existing tools and returned IDs.
+description: Run commands on remote Windows 11 or Windows Server by saved SSH environment name in Remote Ops. Use for 远程 Windows 执行命令, CMD, PowerShell, BAT, PS1, Python scripts, interactive terminals, SFTP and logs.
 ---
 
 # Windows OpenSSH operations
@@ -8,6 +8,29 @@ description: Operate Windows desktop and Server targets through Remote Ops OpenS
 Use this skill for a Windows target reachable through OpenSSH. The SSH service and account must already work. This plugin does not need PowerShell's SSH remoting subsystem; it uses ordinary PTY, exec and SFTP channels. Windows desktop and Server use the same environment form and tools.
 
 For opening visible software windows, clicking controls or typing into desktop applications, load `remote-ops-desktop` and use `remote_desktop_*`. A terminal process launched through SSH alone does not guarantee a visible user desktop. Prefer the terminal or API for tasks they can complete directly.
+
+## Direct execution for a known target
+
+For a self-contained task on a known, verified Windows SSH environment, call `remote_command_execute` once. The user need not connect first. Use the exact saved `environment` ID or name, or an exact open `session` ID, never both. Use `remote_environment_list` for discovery if uncertain. If several tabs match, select the intended session explicitly. Never guess between targets or substitute a local shell. For a new or unverified host follow the checks below.
+
+Example tool arguments for a read-only directory listing. Replace the environment, directory and request ID for the actual task.
+
+```json
+{
+  "environment": "Windows Lab",
+  "requestId": "list-logs-01",
+  "shell": "windows-powershell",
+  "command": "param($folder) Get-ChildItem -LiteralPath $folder | Select-Object -First 20 Name,Length",
+  "parameters": { "folder": "C:\\Ops Data\\logs" },
+  "outputFormat": "json"
+}
+```
+
+- Windows with a server-default shell uses Windows PowerShell 5.1 on this environment shortcut. An explicit `session` keeps its shell. Use `shell: "cmd"` for batch, `"windows-powershell"` for 5.1 or `"pwsh"` for installed PowerShell 7. If the environment was edited, verify the target and reconnect before using it.
+- For scripts, set `workingDirectory` to the absolute remote folder. Call a BAT with `call "run test.bat"` in CMD. For a PS1 use `param($path) & $path` and for Python use `param($path) & python.exe -u $path` with an absolute path in the `parameters` object. Check runtime availability and script policy. Ask before running a script with unclear effects.
+- Text is the default. It streams to the collapsible Agent area, separate from the PTY. Keep secrets out of commands and output. For PowerShell objects choose `outputFormat: "json"`, select simple properties, omit ConvertTo-Json and read `data` as an array after completion. A nonzero exit, `jsonError`, missing data or truncation needs investigation.
+- Use a unique `requestId` for each SSH operation. Identical calls in this conversation share the pending or cached result (`replayed: true`). The plugin retains up to 32 requests across conversations for at most ten minutes after completion, in memory only. Reuse is not guaranteed after eviction or restart. On `COMMAND_OUTCOME_UNKNOWN`, timeout, cancellation or connection loss, inspect the remote state before any repeat. Never assume a side effect failed.
+- Check `targetName`, `sessionId`, `reused`, `status`, `exitCode`, `stdout`, `stderr`, truncation flags and actual task results. For an interactive prompt or stateful command use the returned terminal session with `remote_terminal_send/read`. Do not send the command again to make it visible.
 
 ## Identify and test the target
 
@@ -31,7 +54,7 @@ The terminal strip's **全部关闭** closes only the selected SSH connections i
 
 ## Independent commands and scripts
 
-Use `remote_command_execute` on an existing Windows SSH session when a real exit code and separate stdout/stderr are useful. It authenticates a separate SSH connection using the open session's original environment and the same host-key policy, avoiding reuse of the interactive Windows PTY connection. It does not inherit the interactive directory or temporary variables. Specify `workingDirectory` when needed. The plugin passes PowerShell parameter values as data, not interpolated shell code.
+You can also point `remote_command_execute` at an existing Windows SSH session. It authenticates a separate SSH connection using the open session's original environment and the same host-key policy, avoiding reuse of the interactive Windows PTY connection. It does not inherit the interactive directory or temporary variables. Specify `workingDirectory` when needed. The plugin passes PowerShell parameter values as data, not interpolated shell code.
 
 Example (replace the session ID and path with values from the actual environment):
 

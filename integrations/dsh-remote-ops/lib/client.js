@@ -156,6 +156,19 @@ window.__ModuleLoader__.load({
 
       .dsh-remote-ops{position:relative;container-type:inline-size;font-size:13px;line-height:1.5;--ro-bg:var(--dsw-alias-bg-base,#fff);--ro-soft:var(--dsw-alias-bg-layer-1,#f6f7f9);--ro-text:var(--dsw-alias-label-primary,#20242c);--ro-muted:var(--dsw-alias-label-secondary,#667085);--ro-border:var(--dsw-alias-border-l3,#e7e9ee);--ro-brand:#3e60d9;--ro-accent:color-mix(in srgb,var(--dsw-alias-link,#4176e6) 90%,var(--ro-text));--ro-control:34px;--ro-space:12px;--ro-row:42px}
       .dsh-remote-ops [hidden]{display:none!important}
+      .dsh-remote-ops .ro-agent-exec{flex:0 1 auto;min-height:32px;max-height:42%;display:flex;flex-direction:column;border-top:1px solid var(--ro-border);background:var(--ro-soft);color:var(--ro-text);padding:0 10px;--exec-tone:var(--ro-accent)}
+      .dsh-remote-ops .ro-agent-exec[data-status=completed]{--exec-tone:color-mix(in srgb,#129369 68%,var(--ro-text))}
+      .dsh-remote-ops .ro-agent-exec:is([data-status=failed],[data-status=timed_out],[data-status=unknown]){--exec-tone:color-mix(in srgb,#df634d 74%,var(--ro-text))}
+      .dsh-remote-ops .ro-agent-exec__head{display:flex;align-items:center;gap:8px;min-width:0}
+      .dsh-remote-ops .ro-agent-exec__head button{flex:1;display:flex;align-items:center;justify-content:space-between;min-width:0;border:none;box-shadow:none;background:none;padding:3px 0;gap:6px;min-height:32px;font-size:12px}
+      .dsh-remote-ops .ro-agent-exec__name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .dsh-remote-ops .ro-agent-exec [role=status]{color:var(--exec-tone);white-space:nowrap;font-weight:600}
+      .dsh-remote-ops .ro-agent-exec select{width:76px;min-width:0;font-size:12px;height:26px;min-height:26px;padding:1px 4px}
+      .dsh-remote-ops .ro-agent-exec__body{overflow:auto;min-height:0;overscroll-behavior:contain;user-select:text}
+      .dsh-remote-ops .ro-agent-exec pre{margin:0;padding:2px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,monospace;color:inherit;background:none;border:0}
+      .dsh-remote-ops pre.ro-agent-exec__cmd{color:var(--ro-accent);font-weight:600}
+      .dsh-remote-ops .ro-agent-exec pre[aria-label=错误输出]{color:color-mix(in srgb,#df634d 74%,var(--ro-text))}
+      .dsh-remote-ops .ro-agent-exec small{color:var(--ro-muted);font-size:11px;padding:2px 0 5px;overflow-wrap:anywhere}
       .dsh-remote-ops button{min-height:var(--ro-control);border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 8px;font-weight:400}
       .dsh-remote-ops :is(input,textarea,select){max-width:100%;min-width:0;min-height:var(--ro-control);border-radius:7px;border:1px solid var(--dsw-alias-border-l3,#d8dce5);background:var(--dsw-alias-bg-base,#fff);color:inherit;font:inherit;box-sizing:border-box}
       .dsh-remote-ops select{padding:4px 6px}.dsh-remote-ops input:is([type=checkbox],[type=radio]){width:16px;min-height:16px;flex:none}
@@ -532,7 +545,7 @@ window.__ModuleLoader__.load({
     const refreshNotices = createRefreshNoticeGate((() => { try { return sessionStorage; } catch { return undefined; } })());
     const updateRecovery = createUpdateRecovery((() => { try { return sessionStorage; } catch { return undefined; } })());
     const requestErrorDetails = message => h(React.Fragment, null, h("strong", null, message.split("\n")[0]), h("details", null, h("summary", null, "错误详情"), h("div", { style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, message.split("\n").slice(1).join("\n") || message)));
-    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.22.1", update: { currentVersion: "0.22.1", latestVersion: "0.22.1", updateAvailable: false } };
+    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.23.0", update: { currentVersion: "0.23.0", latestVersion: "0.23.0", updateAvailable: false } };
     const terminalScreenModel = (value, rows = 40, columns = 160, options = {}) => {
       const source = String(value ?? "");
       let rendition = {};
@@ -1401,6 +1414,69 @@ window.__ModuleLoader__.load({
       );
     }
     const MemoFileWorkspace = typeof React !== "undefined" && React.memo ? React.memo(SftpWorkspace) : SftpWorkspace;
+    // Independent SSH output stays outside the PTY and never takes keyboard focus.
+    function AgentCommandPreview({ owner, runs, visible }) {
+      const [selection, select] = useState(null);
+      const [folded, fold] = useState(false);
+      const newest = runs.at(-1);
+      const run = (selection?.latest === newest.requestId && runs.find(row => row.requestId === selection.id)) || newest;
+      const [detail, setDetail] = useState(null);
+      const [retry, setRetry] = useState(0);
+      const box = useRef(null), follow = useRef(true);
+      const data = detail?.requestId === run.requestId && detail?.startedAt === run.startedAt ? detail : null;
+      const status = ["connecting","running"].includes(run.status) && data?.status && data.status !== "connecting" ? data.status : run.status;
+      const labels = {connecting:"连接中",running:"执行中",completed:"已完成",failed:"执行失败",unknown:"结果未知",cancelled:"已取消等待",timed_out:"已超时"};
+      const receipt = data ?? run;
+      const open = visible && !folded;
+      useEffect(() => {
+        if (!open) return;
+        const controller = new AbortController();
+        let timer;
+        const poll = async () => {
+          try {
+            if (document.hidden) { timer = setTimeout(poll, 1500); return; }
+            const result = await request("/api/dsh-remote-ops/workspace", {
+              method:"POST", signal:controller.signal, headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({action:"agent-command", sessionId:owner, requestId:run.requestId})
+            });
+            if (controller.signal.aborted || result.requestId !== run.requestId || result.startedAt !== run.startedAt) return;
+            setDetail(result);
+            if (["connecting","running"].includes(result.status)) timer = setTimeout(poll, 400);
+          } catch {
+            if (!controller.signal.aborted) setDetail({requestId:run.requestId, startedAt:run.startedAt, unavailable:true});
+          }
+        };
+        void poll();
+        return () => { controller.abort(); clearTimeout(timer); };
+      }, [owner, run.requestId, run.startedAt, open, retry]);
+      useEffect(() => { follow.current = true; }, [run.requestId, run.startedAt]);
+      useEffect(() => {
+        if (open && box.current && follow.current) box.current.scrollTop = box.current.scrollHeight;
+      }, [open, data]);
+      const shell = ({"windows-powershell":"PowerShell 5.1",pwsh:"PowerShell 7",cmd:"CMD","server-default":"SSH"})[receipt.shell];
+      return h("section", { className:"ro-agent-exec","aria-label":"Agent 独立命令","data-status":status },
+        h("div", {className:"ro-agent-exec__head"},
+          h("button", {type:"button","aria-expanded":!folded,onClick:()=>fold(!folded),title:folded?"展开 Agent 命令":"收起 Agent 命令"},
+            h("span", {className:"ro-agent-exec__name"}, (folded?"▸ ":"▾ ")+"Agent · "+(receipt.name || run.name || "SSH")),
+            h("span", {role:"status"}, (labels[status] ?? status)+(Number.isInteger(receipt.exitCode)?" · "+receipt.exitCode:""))),
+          runs.length>1 ? h("select", {"aria-label":"Agent 命令记录", value:run.requestId, onChange:e=>{
+            select({id:e.target.value,latest:newest.requestId}); fold(false);
+          }}, [...runs].reverse().map((row,index)=>h("option",{key:row.requestId,value:row.requestId},
+            (runs.length-index)+" / "+runs.length+" · "+(row.name ?? "SSH")+" · "+new Date(row.startedAt).toLocaleTimeString()+" · "+labels[row.status]))) : null),
+        !folded ? h(React.Fragment, null,
+          h("div", {className:"ro-agent-exec__body",ref:box,onScroll:e=>{
+            const el=e.currentTarget; follow.current=el.scrollHeight-el.scrollTop-el.clientHeight<16;
+          }},
+            data?.unavailable ? h("button",{type:"button",onClick:()=>setRetry(n=>n+1)},"重新读取结果") :
+            !data ? "正在读取命令…" : h(React.Fragment, null,
+              h("pre",{className:"ro-agent-exec__cmd"},data.command),
+              data.stdout?h("pre",{"aria-label":"标准输出"},data.stdout):null,
+              data.stderr||data.failure?h("pre",{"aria-label":"错误输出"},data.stderr||data.failure):null)),
+          h("small", null, [shell,Number.isFinite(receipt.durationMs)?receipt.durationMs+" ms":null,
+            data?.truncated?"仅显示部分输出":null,["unknown","cancelled","timed_out"].includes(status)?"请核对远端状态，未自动重试":null].filter(Boolean).join(" · "))
+        ) : null
+      );
+    }
     function CommandDialog({ sessionId, target, onClose }) {
       const key = sessionId + ":" + target.sessionId, draft = commandDrafts.get(key) ?? {};
       const [command, setCommand] = useState(draft.command ?? ""), [timeout, setTimeoutSeconds] = useState(draft.timeout ?? 30);
@@ -2773,7 +2849,9 @@ window.__ModuleLoader__.load({
               if (previous?.streamId && previous.streamId !== value.streamId) setReviewStream(activeFrameKey);
               if (value.text && !stickToBottom.current) setUnreadOutput(true);
               const changed = value.reset || Boolean(value.text) || previous?.status?.kind !== value.status?.kind || previous?.activity !== value.activity || JSON.stringify(previous?.mml) !== JSON.stringify(value.mml) || previous?.size?.rows !== value.size?.rows || previous?.size?.cols !== value.size?.cols || JSON.stringify(previous?.operation) !== JSON.stringify(value.operation) || JSON.stringify(previous?.control) !== JSON.stringify(value.control) || JSON.stringify(previous?.toolReceipt) !== JSON.stringify(value.toolReceipt) || JSON.stringify(previous?.commandAnnotations) !== JSON.stringify(value.commandAnnotations);
-              if (changed || !previous) {
+              const commandChanged = previous?.agentCommandStamp !== value.agentCommandStamp;
+              if (commandChanged) void refresh();
+              if (changed || commandChanged || !previous) {
                 const next = mergeTerminalFrame(terminalFramesRef.current[activeFrameKey], value);
                 const frames = { ...terminalFramesRef.current, [activeFrameKey]: next };
                 terminalFramesRef.current = frames;
@@ -3178,6 +3256,7 @@ window.__ModuleLoader__.load({
             onChange: event => changeMmlDraft(event.target.value), onKeyDown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent?.isComposing) { event.preventDefault(); void submitMml(event); } } }),
           h('button', { type: 'submit', disabled: !mmlCanSend || !mmlDraft.trim() }, '发送')) : null,
         activeMml ? h('div', { className: 'dsh-remote-ops__mmlStatus', role: 'status', 'data-status': activeMml.command?.status }, mmlStatusText(activeMml)) : null,
+        snapshot.agentCommands?.length ? h(AgentCommandPreview, { key: sessionId, owner:sessionId, runs:snapshot.agentCommands, visible:workspaceVisible && module === "terminal" && !diagnosticsOpen && !settingsTab }) : null,
         h("div", { className: "dsh-remote-ops__terminalStatus", role: "status" },
           logExporting ? h("span", null, "正在打包日志…") : null,
           clipboardNotice ? h("span", { className: "dsh-remote-ops__clipboardNotice" }, clipboardNotice) : null,

@@ -29,6 +29,8 @@ const decode = value => {
 let host, browser, page, proof, skillProof, origin;
 const logs = [];
 const closeProof = new Map();
+const liveRequest = { environment: "Windows 原生验收", requestId: "native-live", shell: "windows-powershell",
+  command: "Write-Output ('PROGRESS_' + (40 + 2)); Start-Sleep -Seconds 6; Write-Output 'READY'" };
 const server = createServer(async (req, res) => {
   try {
     let raw = "";for await (const chunk of req) raw += chunk;
@@ -43,7 +45,7 @@ const server = createServer(async (req, res) => {
       : skillRun ? skills.map(name => ["skill", { name }]) : [
       ["remote_environment_create", { ...ssh.environment, id: undefined, name: "Windows 原生验收" }],
       ["remote_environment_test", { environment: "Windows 原生验收" }],
-      ["remote_terminal_open", { environment: "Windows 原生验收" }],
+      ["remote_command_execute", liveRequest],
       ["remote_terminal_send", { session: results[2]?.sessionId, text: "echo NATIVE_WINDOWS_CLI", quietMs: 300 }],
       ["remote_environment_update", { environment: "Windows 原生验收", shell: "windows-powershell" }],
       ["remote_terminal_open", { environment: "Windows 原生验收" }],
@@ -54,6 +56,8 @@ const server = createServer(async (req, res) => {
       ["remote_terminal_log_export", { all: true, format: "zip" }],
       ["remote_sftp_delete", { environment: "Windows 原生验收", path: remoteRoot + "/结果.txt" }],
       ["remote_sftp_delete", { environment: "Windows 原生验收", path: remoteRoot }],
+      ["remote_command_execute", liveRequest],
+      ["remote_command_execute", { session: results[5]?.sessionId, outputFormat: "json", command: "[pscustomobject]@{count=6*7; label='中文'}" }],
     ];
     res.writeHead(200, { "Content-Type": "text/event-stream" });
     const emit = (delta, finish_reason = null) => res.write("data: " + JSON.stringify({ id: "windows-native", object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: "native-test", choices: [{ index: 0, delta, finish_reason }] }) + "\n\n");
@@ -103,8 +107,22 @@ try {
     assert.match(JSON.stringify(skillProof.results[5]), /remote_environment_test/);evidence.skills = skills;
   });
   await step("native Agent Windows tools execute actual PTY, scripts, SFTP and log export", async () => {
-    await until(() => editor.isEditable());await editor.fill("WINDOWS_NATIVE_CHECK");await editor.press("Enter");await until(() => proof, 120000);
-    evidence.results = proof;assert.equal(proof.length, 13, JSON.stringify(proof).slice(-1500));
+    await until(() => editor.isEditable());await editor.fill("WINDOWS_NATIVE_CHECK");await editor.press("Enter");
+    const preview = p.getByRole("region", { name: "Agent 独立命令" });
+    await preview.locator('[aria-label="标准输出"]').filter({ hasText: "PROGRESS_42" }).waitFor({ timeout: 60000 });
+    assert.equal(await preview.getAttribute("data-status"), "running");
+    assert.doesNotMatch(await preview.locator('[aria-label="标准输出"]').innerText(), /READY/);
+    await p.screenshot({ path: join(out, "windows-live.png"), animations: "disabled" });
+    await until(() => proof, 120000);
+    evidence.results = proof;assert.equal(proof.length, 15, JSON.stringify(proof).slice(-1500));
+    assert.equal(proof[2].reused, false);assert.match(proof[2].stdout, /READY/);
+    assert.equal(proof[13].replayed, true);assert.equal(proof[13].sessionId, proof[2].sessionId);
+    assert.deepEqual(proof[14].data, [{ count: 42, label: "中文" }]);
+    await preview.getByLabel("Agent 命令记录").selectOption("native-live");
+    await preview.locator('[aria-label="标准输出"]').filter({ hasText: "READY" }).waitFor();
+    const toggle = preview.getByRole("button", { name: /Agent · Windows 原生验收/ });
+    await toggle.click();assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    await toggle.click();assert.equal(await toggle.getAttribute("aria-expanded"), "true");
     assert.equal(proof[1].detected.platform, "windows");assert.equal(proof[6].exitCode, 0);
     assert.equal(JSON.parse(proof[6].stdout.trim()).value, "中文 & | % ! ^ \" spaces");
     assert.equal(proof[9].content, "Native DSH 中文");assert.match(proof[10].sha256, /^[a-f0-9]{64}$/);

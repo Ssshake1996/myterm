@@ -30,7 +30,7 @@ const PUBLIC_METHODS = [
   "activeRemoteSessions", "getSession", "reconcileHostSessions", "resolvePassword", "storePassword", "spawnBackend", "open", "openDirect", "resolveOwner", "enter", "recordDisconnect", "resize", "close", "closeMany",
   "ensureLocalSession", "startLocalSession", "localTerminalEntries", "getLocalSession", "localSnapshots", "loadLocalSettings", "localShellCatalog", "saveLocalSettings", "openLocalTerminal", "closeLocalTerminal", "reopenLocalTerminal",
   "terminalOutput", "readTerminal", "claimInput", "control", "send", "input", "signal",
-  "execute", "cancelCommand", "cancelCommandsFor", "startCommand", "commandJob", "commandJobsFor",
+  "execute", "agentCommandView", "cancelCommand", "cancelCommandsFor", "startCommand", "commandJob", "commandJobsFor",
   "verifySshHost", "connectSshEnvironment", "testEnvironment",
   "listLocalFiles", "connectFiles", "listFiles", "sftp",
   "trackTerminalLog", "pruneTerminalLogs", "listTerminalLogs", "readTerminalLog", "exportTerminalLogs", "pruneLogExports", "getLogExport",

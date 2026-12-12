@@ -45,6 +45,7 @@ export async function disposeState(state, ctx) {
   for (const job of state.commands.values()) job.controller.abort();
   await Promise.allSettled([...state.commands.values()].map((job) => job.done));
   state.commandHistory?.clear();
+  state.agentCommandRuns?.clear();
   await state.transfers.close();
   await Promise.allSettled(state.localTerminalEntries().map(([, session]) => session.close()));
   for (const record of state.sessions.values()) await ctx.terminals.kill(record.owner, record.sessionId, "dsh-remote-ops disposed").catch(() => {});

@@ -128,6 +128,58 @@ try {
     assert.equal(state.sessions.has(cmd.sessionId), true); assert.notEqual(cmd.session.status().kind, "exited");
     assert.equal(state.sessions.has(power.sessionId), false); evidence.bulkClose = { receipt, command: result };
   });
+  await step("one saved-environment request opens a tab, streams output and reuses a receipt", async () => {
+    const saved = { ...server.environment, name: "Windows 直连", id: "direct-probe", shell: "server-default" };
+    await state.saveEnvironment(saved);
+    ctx.terminals.spawn = async (_owner, spec) => {
+      const sessionId = randomUUID();
+      await state.spawnBackend({ ...spec, sessionId });
+      return { sessionId };
+    };
+    const request = { environment: saved.name, requestId: "direct-1",
+      command: "Write-Output ('first-' + (2+3)); Start-Sleep -Seconds 2; Write-Output 'second'" };
+    const pending = state.execute(owner, undefined, request);
+    let mid;
+    const watcher = setInterval(() => {
+      const view = state.agentCommandView(owner, request.requestId);
+      if (view.status === "running" && view.stdout.includes("first-5") && !view.stdout.includes("second")) mid = view;
+    }, 100);
+    const result = await pending.finally(() => clearInterval(watcher));
+    const record = state.sessions.get(result.sessionId);sessions.push(record);
+    assert.equal(result.exitCode, 0, result.stderr);assert.equal(result.shell, "windows-powershell");assert.equal(result.reused, false);
+    assert.ok(mid, "first output must be visible before the script completes");
+    assert.equal(result.stderr, "");assert.equal(mid.stderr, "");
+    const replay = await state.execute(owner, undefined, request);
+    assert.equal(replay.replayed, true);assert.equal(replay.sessionId, result.sessionId);
+    const structured = await state.execute(owner, undefined, { environment: saved.id, outputFormat: "json",
+      command: "param($label) [pscustomobject]@{label=$label; count=6*7}", parameters: { label: "测试 01" } });
+    assert.deepEqual(structured.data, [{ label: "测试 01", count: 42 }], JSON.stringify(structured));
+    assert.equal(structured.reused, true);assert.equal(structured.sessionId, result.sessionId);
+    assert.doesNotMatch(record.session.output, /first-5/);
+    evidence.direct = { mid, result, structured, replayed: replay.replayed };
+  });
+  await step("saved target runs batch and PowerShell files in a Unicode working directory", async () => {
+    const execute = args => state.execute(owner, undefined, { environment: "direct-probe", workingDirectory: remoteRoot, ...args });
+    await writeFile(join(remoteRoot, "run test.bat"), "@echo off\r\necho BAT_OK\r\n");
+    await writeFile(join(remoteRoot, "run test.ps1"), "param($label)\nWrite-Output ('PS_' + $label)\n");
+    try {
+      const bat = await execute({ shell: "cmd", command: 'call "run test.bat"' });
+      assert.equal(bat.exitCode, 0, bat.stderr);assert.equal(bat.stdout.trim(), "BAT_OK");
+      const ps = await execute({ command: "param($file,$label) & $file $label", parameters: { file: "./run test.ps1", label: "中文 42" } });
+      assert.equal(ps.exitCode, 0, ps.stderr);assert.equal(ps.stdout.trim(), "PS_中文 42");
+    } finally {
+      for (const suffix of ["/run test.bat", "/run test.ps1"]) await state.sftp(owner, server.environment.id, "delete", { path: remoteRoot + suffix });
+    }
+  });
+  if (process.env.WINDOWS_SSH_TEST_PYTHON) await step("Python file with spaces and literal arguments", async () => {
+    await writeFile(join(remoteRoot, "run test.py"), "import sys\nprint(6 * 7, sys.argv[1])\n");
+    try {
+      const result = await state.execute(owner, undefined, { environment: "direct-probe", workingDirectory: remoteRoot,
+        command: "param($python,$file,$label) & $python -u $file $label",
+        parameters: { python: process.env.WINDOWS_SSH_TEST_PYTHON, file: "run test.py", label: "literal & spaces" } });
+      assert.equal(result.exitCode, 0, result.stderr);assert.equal(result.stdout.trim(), "42 literal & spaces");
+    } finally { await state.sftp(owner, server.environment.id, "delete", { path: remoteRoot + "/run test.py" }); }
+  });
 } catch (error) { evidence.error = { message: error.message, stack: error.stack }; process.exitCode = 1;console.error(error); }
 finally {
   if (crossDriveRoot) {

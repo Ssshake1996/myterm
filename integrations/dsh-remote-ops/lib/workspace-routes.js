@@ -27,6 +27,7 @@ export function registerWorkspaceRoutes(ctx, state) {
         if (body.action === "command-execute") return json(await state.execute(owner, body.session, { ...body, signal: request.signal }));
         if (body.action === "command-start") return json(await state.startCommand(owner, body.session, body));
         if (body.action === "command-status") return json(state.commandJob(owner, body.requestId));
+        if (body.action === "agent-command") return json(state.agentCommandView(owner, body.requestId));
         if (body.action === "command-list") return json({ jobs: state.commandJobsFor(owner, body.session) });
         if (body.action === "command-cancel") return json(state.cancelCommand(owner, body.requestId));
         if (body.action === "files") return json(await state.listFiles(body.endpoint, request.signal));

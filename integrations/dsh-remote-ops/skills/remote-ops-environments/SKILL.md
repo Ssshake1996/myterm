@@ -5,6 +5,8 @@ description: Discover, open and reuse visible local CMD, PowerShell and WSL term
 
 # Remote Ops environments
 
+For a command on a known Windows SSH environment load **remote-ops-windows** and use `remote_command_execute` with the exact `environment` name/ID and `command`. No prior open is needed. Use `session` instead when targeting a specific open tab. Never send both fields or fall back to the DSH host. Use the interactive terminal tools for prompts.
+
 For MML device commands over SSH or Telnet, select `commandMode: "mml"` and load **remote-ops-mml** for response rules, paging and return codes. Apply changes to a new terminal connection.
 
 For RESTful/API environments use **remote-ops-api** and `remote_api_environment_list/save/delete`. API environments require baseUrl, not SSH host/username fields. Their IDs are distinct; sshEnvironmentId links the API configuration to an existing SSH, Telnet or Serial terminal environment without sharing credentials. Use `remote_api_login/request/records` for visible API execution rather than terminal tools.

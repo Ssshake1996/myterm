@@ -220,3 +220,104 @@ test("native PowerShell executes Unicode parameters and literal cwd, errors and 
   const facts = JSON.parse(probe.stdout.trim());
   assert.equal(facts.platform, "windows"); assert.ok([1, 2, 3].includes(facts.productType)); assert.ok(facts.osVersion);
 });
+
+async function agentFixture(t, respond) {
+  const { state, ctx } = await fixture(t, () => "");
+  const owner = { id: "win-direct" }, calls = [];
+  await state.saveEnvironment({ ...env, shell: "server-default" });
+  t.mock.method(state, "trackTerminalLog", () => {});
+  ctx.terminals = { spawn: async () => {
+    const sessionId = "tab-" + state.backendSessions.size;
+    state.backendSessions.set(sessionId, { status: () => ({ kind: "running" }), client: { exec: () => assert.fail("used PTY") } });
+    return { sessionId };
+  } };
+  t.mock.method(state, "connectSshEnvironment", async () => {
+    const client = new EventEmitter();
+    client.end = client.destroy = () => {};
+    client.exec = (_, callback) => {
+      const channel = new EventEmitter();channel.stderr = new EventEmitter();
+      channel.end = input => {
+        calls.push(JSON.parse(input));
+        queueMicrotask(() => respond(channel, state, owner));
+      };
+      callback(null, channel);
+    };
+    return { client };
+  });
+  const run = args => state.execute(owner, undefined, { environment: env.name, command: "Get-Date", ...args });
+  return { owner, state, calls, run };
+}
+
+test("direct Windows command opens once, streams split UTF-8 privately and deduplicates concurrent calls", async t => {
+  let partial;
+  const { state, owner, calls, run } = await agentFixture(t, (channel, state, owner) => {
+    const text = Buffer.from('[{"v":"中文"}]');
+    channel.emit("data", text.subarray(0, 8));channel.emit("data", text.subarray(8));
+    channel.stderr.emit("data", Buffer.from("diagnostic"));
+    partial = state.agentCommandView(owner, "read");
+    channel.emit("exit", 0);channel.emit("close");
+  });
+  const args = { command: "param($label) Get-Date", parameters: { label: "private-input" }, requestId: "read", outputFormat: "json" };
+  const [first, duplicate] = await Promise.all([run(args), run(args)]);
+  assert.equal(first.reused, false);assert.equal(first.environmentId, env.id);
+  assert.equal(duplicate.replayed, true);assert.deepEqual(first.data, [{ v: "中文" }]);
+  assert.equal(calls.length, 1);assert.equal(calls[0].shell, "windows-powershell");
+  assert.equal(partial.status, "running");assert.equal(partial.stdout, first.stdout);assert.equal(partial.stderr, "diagnostic");
+  assert.doesNotMatch(JSON.stringify(partial), /private-input/);
+  assert.doesNotMatch(JSON.stringify(state.agentCommandView(owner)), /Get-Date|diagnostic|private-input/);
+  assert.deepEqual(state.agentCommandView({ id: "other" }), []);
+  assert.throws(() => state.agentCommandView({ id: "other" }, "read"), { code: "COMMAND_NOT_FOUND" });
+  await assert.rejects(run({ ...args, command: "dir" }), { code: "COMMAND_ID_CONFLICT" });
+  assert.equal((await run({ ...args, requestId: "another", environment: "win" })).reused, true);
+  assert.equal(state.sessions.size, 1);assert.equal(calls.length, 2);
+  await state.open(owner, env.id);
+  await assert.rejects(run({}), { code: "REMOTE_SESSION_REQUIRED" });
+  assert.equal(calls.length, 2);
+  for (const run of state.agentCommandRuns.values()) run.finished = Date.now() - 601000;
+  assert.deepEqual(state.agentCommandView(owner), []);
+});
+
+test("invalid, ambiguous or incompatible direct requests never open a terminal", async t => {
+  const { state, owner, run } = await agentFixture(t, () => assert.fail("unexpected exec"));
+  await assert.rejects(state.execute(owner, "local-cmd", { environment: env.name, command: "dir" }), { code: "COMMAND_TARGET_INVALID" });
+  await assert.rejects(state.execute(owner, undefined, { command: "dir" }), { code: "COMMAND_TARGET_INVALID" });
+  await assert.rejects(run({ environment: "Win" }), { code: "REMOTE_ENV_NOT_FOUND" });
+  await assert.rejects(run({ shell: "cmd", outputFormat: "json" }), { code: "COMMAND_FORMAT_INVALID" });
+  await assert.rejects(run({ shell: "server-default", workingDirectory: "C:/" }), { code: "WINDOWS_COMMAND_INVALID" });
+  await assert.rejects(run({ parameters: "{}" }), { code: "WINDOWS_COMMAND_INVALID" });
+  await assert.rejects(run({ signal: AbortSignal.abort() }), { code: "COMMAND_CANCELLED" });
+  const original = state.allEnvironments();
+  t.mock.method(state, "allEnvironments", () => [...original, { ...env, id: "other" },
+    { ...env, id: "mml", commandMode: "mml" }, ...["telnet", "serial"].map(transport => ({ ...env, id: transport, transport }))]);
+  await assert.rejects(run({}), { code: "REMOTE_ENV_AMBIGUOUS" });
+  for (const environment of ["telnet", "serial", "mml"]) await assert.rejects(run({ environment }), { code: "COMMAND_PROTOCOL_UNSUPPORTED" });
+  assert.equal(state.backendSessions.size, 0);
+});
+
+test("environment edit during connection or an already stale tab never dispatches", async t => {
+  const { state, run } = await agentFixture(t, () => assert.fail("unexpected exec"));
+  t.mock.method(state, "connectSshEnvironment", async () => {
+    await state.updateEnvironment(env.id, { host: "changed-host" });
+    return { client: { end() {}, destroy() {}, exec() { assert.fail("target changed"); } } };
+  });
+  await assert.rejects(run({}), { code: "COMMAND_TARGET_CHANGED" });
+  await assert.rejects(run({}), { code: "COMMAND_TARGET_CHANGED" });
+});
+
+test("uncertain SSH disconnects and incomplete JSON never become success data or trigger redispatch", async t => {
+  let mode = "error";
+  const { state, run, owner, calls } = await agentFixture(t, channel => {
+    if (mode === "error") return channel.emit("error", new Error("disconnected"));
+    channel.emit("data", Buffer.from(mode === "large" ? "x".repeat(1100) : "invalid"));
+    if (mode !== "unknown") channel.emit("exit", 0);
+    channel.emit("close");
+  });
+  for (let i = 0; i < 2; i++) await assert.rejects(run({ requestId: "uncertain" }), { code: "COMMAND_OUTCOME_UNKNOWN" });
+  assert.equal(calls.length, 1);assert.equal(state.agentCommandView(owner, "uncertain").status, "unknown");
+  for (mode of ["large", "invalid", "unknown"]) {
+    const result = await run({ outputFormat: "json", maxBytes: 1024 });
+    assert.equal(result.data, undefined);
+    if (mode === "unknown") assert.equal(result.status, "unknown");
+    else assert.equal(result.jsonError, mode === "large" ? "truncated" : "invalid_json");
+  }
+});

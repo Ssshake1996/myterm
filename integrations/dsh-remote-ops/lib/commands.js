@@ -1,12 +1,16 @@
 const failure = (code, message) => Object.assign(new Error(message), { code });
-const bounded = (limit, encoding) => {
+const bounded = (limit, encoding, emit) => {
   const decoder = new TextDecoder(encoding);
   let text = "", bytes = 0, truncated = false;
   return {
     append(chunk) {
       const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
       const remaining = Math.max(0, limit - bytes);
-      if (remaining) text += decoder.decode(buffer.subarray(0, remaining), { stream: true });
+      if (remaining) {
+        const delta = decoder.decode(buffer.subarray(0, remaining), { stream: true });
+        text += delta;
+        if (delta) emit?.(delta);
+      }
       bytes += buffer.length;
       truncated ||= bytes > limit;
     },
@@ -20,9 +24,11 @@ export function validateCommand(command, timeoutMs = 30000, maxBytes = 65536) {
 }
 
 // This channel never writes to, or infers completion from, the interactive PTY.
-export async function executeCommand({ subprocess, client, command, cwd, input, workingDirectory, argv: suppliedArgv, encoding = "utf-8", signal, timeoutMs = 30000, maxBytes = 65536, platform = process.platform }) {
+export async function executeCommand({ subprocess, client, command, cwd, input, workingDirectory, argv: suppliedArgv, encoding = "utf-8", signal, timeoutMs = 30000, maxBytes = 65536, platform = process.platform, onOutput }) {
   validateCommand(command, timeoutMs, maxBytes);
-  const started = Date.now(), stdout = bounded(maxBytes, encoding), stderr = bounded(maxBytes, encoding);
+  const started = Date.now();
+  const stdout = bounded(maxBytes, encoding, delta => onOutput?.("stdout", delta));
+  const stderr = bounded(maxBytes, encoding, delta => onOutput?.("stderr", delta));
   let stop, outcome, stopped = false, cause, abortResolve, timer;
   const aborted = new Promise(resolve => { abortResolve = resolve; });
   const abort = reason => { if (stopped) return; stopped = true; cause = reason; try { stop?.(); } finally { abortResolve(null); } };

@@ -106,6 +106,10 @@ test("Windows tool metadata and bundled execution example pass the same object S
   assert.equal(create({ host: "windows.example", username: "operator", transport: "winrm" }), false);
   assert.equal(ajv.compile(tools.get("remote_environment_test").parameters)({ environment: "id" }), true);
   const execute = ajv.compile(tools.get("remote_command_execute").parameters);
+  assert.equal(execute({ environment: "Win11", command: "Get-Date", outputFormat: "json", requestId: "clock-1" }), true);
+  assert.equal(execute({ session: "session-1", command: "dir" }), true);
+  assert.equal(execute({ environment: "Win11", command: "dir", outputFormat: "xml" }), false);
+  assert.equal(execute({ environment: "Win11" }), false);
   const skill = readFileSync(new URL("../skills/remote-ops-windows/SKILL.md", import.meta.url), "utf8");
   const example = JSON.parse(skill.match(/```json\r?\n([\s\S]*?)\r?\n```/)[1]);
   assert.equal(execute(example), true, JSON.stringify(execute.errors));

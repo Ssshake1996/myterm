@@ -5,9 +5,10 @@ import { LOCAL_SHELLS, localOptions, localShellArgv } from "../local-shells.js";
 import { sessionError } from "../common.js";
 import { buildWindowsCommand, isWindowsEnvironment } from "../windows-shell.js";
 import { closeSshClient } from "../ssh-connection.js";
+import { runAgentCommand, agentCommandView, validateRemoteOptions, checkSavedTarget, wakeView } from "../agent-command.js";
 
 // Private helpers use ordinary state, so live sessions can adopt a new runtime prototype.
-function beginCommand(owner, target, args, retained = false) {
+function beginCommand(owner, target, args, retained = false, live) {
   if (!owner?.id || this.disposed) throw sessionError("COMMAND_OWNER_REQUIRED", "An active Harness session is required");
   validateCommand(args.command, (args.timeoutSeconds ?? 30) * 1000, args.maxBytes ?? 65536);
   const local = isLocalSessionId(target);
@@ -20,14 +21,13 @@ function beginCommand(owner, target, args, retained = false) {
   if (record?.session.closing) throw sessionError("REMOTE_SESSION_CLOSING", "This SSH terminal is closing; no command was dispatched");
   if (record && (record.session.status().kind === "exited" || !record.session.client?.exec)) throw sessionError("COMMAND_CHANNEL_UNAVAILABLE", "This connection cannot open an independent SSH exec channel");
   const shell = local ? localSession?.localOptions?.shell ?? localOptions().shell : args.shell ?? record?.environment.shell ?? "server-default";
-  const useWindows = !local && shell !== "server-default";
   if (local && (args.parameters != null || args.shell != null && args.shell !== shell && !(args.shell === "windows-powershell" && shell === "powershell"))) throw sessionError("LOCAL_COMMAND_OPTIONS_INVALID", "Use the local terminal's shell and supply a complete command");
-  if (!local && (useWindows || args.parameters != null || args.workingDirectory != null) && (!record || record.environment.platform === "posix" || !isWindowsEnvironment({ ...record.environment, shell }))) throw sessionError("WINDOWS_COMMAND_INVALID", "Windows script options require a Windows SSH connection and an explicit Windows shell");
+  if (!local) validateRemoteOptions(record.environment, shell, args);
   const options = local ? localOptions({ ...localSession?.localOptions, shell, cwd: args.workingDirectory ?? localSession?.localOptions?.cwd }) : undefined;
   const execution = local
     ? { command: args.command, argv: localShellArgv(options, localSession?.localExecutable ?? LOCAL_SHELLS[shell].executable, args.command), workingDirectory: shell === "wsl" ? options.cwd || "~" : options.cwd || this.base }
-    : useWindows || args.parameters != null || args.workingDirectory != null
-    ? buildWindowsCommand({ command: args.command, shell, parameters: args.parameters, workingDirectory: args.workingDirectory })
+    : shell !== "server-default" || args.parameters != null || args.workingDirectory != null
+    ? buildWindowsCommand({ ...args, shell })
     : { command: args.command, encoding: record?.environment.encoding ?? "utf-8" };
   const targetId = record?.sessionId ?? target, requestId = args.requestId ?? randomUUID();
   if (typeof requestId !== "string" || !requestId || requestId.length > 100) throw sessionError("COMMAND_ID_INVALID", "Invalid command request id");
@@ -46,7 +46,10 @@ function beginCommand(owner, target, args, retained = false) {
       // share the interactive PTY's connection. Authenticate a separate connection
       // using this session's original environment and the same host-key policy.
       if (record && isWindowsEnvironment({ ...record.environment, shell })) dedicated = (await this.connectSshEnvironment(record.environment, controller.signal)).client;
-      return await executeCommand({ subprocess: this.ctx.subprocess, client: dedicated ?? record?.session.client, ...execution, cwd: local && shell !== "wsl" ? options.cwd || this.base : this.base, signal: controller.signal, timeoutMs: (args.timeoutSeconds ?? 30) * 1000, maxBytes: args.maxBytes ?? 65536 });
+      if (live?.saved) checkSavedTarget(this, record, live.saved);
+      if (live) { live.status = "running"; wakeView(this, owner); }
+      return await executeCommand({ subprocess: this.ctx.subprocess, client: dedicated ?? record?.session.client, ...execution, cwd: local && shell !== "wsl" ? options.cwd || this.base : this.base, signal: controller.signal, timeoutMs: (args.timeoutSeconds ?? 30) * 1000, maxBytes: args.maxBytes ?? 65536,
+        onOutput: live && ((stream, delta) => { live[stream] = (live[stream] + delta).slice(-16384); }) });
     } finally { closeSshClient(dedicated); }
   };
   job.done = run().then(value => {
@@ -83,14 +86,12 @@ function publicCommandJob(job, includeResult = true) {
 export const withCommands = (Base) => class CommandsLayer extends Base {
   async execute(owner, target, args) {
     await this.ready;
-    return beginCommand.call(this, owner, target, args).done;
+    return runAgentCommand(this, owner, target, args, (id, spec, live) => beginCommand.call(this, owner, id, spec, false, live).done);
   }
 
-
-
-
-
-
+  agentCommandView(owner, requestId) {
+    return agentCommandView(this, owner, requestId);
+  }
 
   async startCommand(owner, target, args) {
     await this.ready;
