@@ -2,9 +2,9 @@
 
 DeepSeek Harness plugin for SSH, Windows desktop, web and RESTful API operations. Users and Agents share visible terminals, application windows, webpages and request records.
 
-## From a terminal alarm to the API response (v0.22.0)
+## From a terminal alarm to the API response (v0.22.1)
 
-1. Search terminal or API environments with space-separated terms in either order. Filter by favorites, recent use or connection status. Undo removes only the stars just added by the batch.
+1. Search terminal or API environments with space-separated terms in either order. A single letter in a multi-term search must match a separate token, so searching for “production A” excludes B even if both accounts are admin. Filter by favorites, recent use or connection status. Undo removes only the stars just added by the batch.
 2. When tabs overflow, use the session count to switch by name, address or status. Right-click or press Shift+F10 to pin a tab. Search output for `LINK_FAULT` to jump to the first result. Enter, Shift+Enter and the hit list navigate matches. Each stream keeps its own search. Esc restores the reading position while the relevant output remains buffered.
 3. In the API environment editor, link the terminal environment and enter the device's documented GET path, for example `/interfaces/{port}`. Search for a line containing `port-084`. Review the proposed device and URL to draft a GET for port 84. Without a mapping, copy the source line. Only **Send** issues the request. Recheck the target if the connection or mapping changes.
 4. Under **API → History**, reuse a record to restore its environment, method and redacted path. Query parameters, temporary headers and bodies are cleared. Environment defaults and login still apply. Undo before editing or sending. Compare complete JSON responses for the same environment, method and URL to see additions, removals and changes such as `null → 0`. Check the business result even after HTTP 2xx.
@@ -161,10 +161,10 @@ For a 404, first identify whether the failed URL is `/api/dsh-remote-ops/state` 
 
 Open Remote Ops → **设置 → 更新**, save a source, then choose **仅检查版本** (check only) or **检查并更新** (check and install). Choose the default GitHub Release source or an intranet HTTP/HTTPS URL. Clicking a button starts the check; a newer stable version can then be installed. Running and installed versions are shown separately. Compatible updates automatically activate when ongoing work finishes; the view reports the waiting reason and the resulting running version.
 
-Keep `latest.json`, `dsh-remote-ops-v0.22.0.tgz` and `SHA256SUMS-dsh-remote-ops-v0.22.0.txt` in the feed directory. Generate the manifest from the unchanged official release pair:
+Keep `latest.json`, `dsh-remote-ops-v0.22.1.tgz` and `SHA256SUMS-dsh-remote-ops-v0.22.1.txt` in the feed directory. Generate the manifest from the unchanged official release pair:
 
 ```sh
-node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.22.0.tgz
+node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.22.1.tgz
 ```
 
 The installed package also includes `scripts/create-update-manifest.mjs`. An optional second argument chooses an existing parent directory's `latest.json`, allowing version subdirectories. The script verifies checksum and package identity, refuses a lower version, and writes the manifest atomically. Upload the tgz/checksum first and publish the manifest last. Serve the directory over HTTP/HTTPS. GitHub Release provides the tgz and SHA256 checksum file.
@@ -292,7 +292,7 @@ Install the release tarball with the official DSH plugin manager. The
 the patch into the profile by hand.
 
 ```sh
-dsh plugin --profile web add ./dsh-remote-ops-v0.22.0.tgz
+dsh plugin --profile web add ./dsh-remote-ops-v0.22.1.tgz
 dsh web
 ```
 

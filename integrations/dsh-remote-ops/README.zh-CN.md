@@ -2,9 +2,9 @@
 
 面向 DeepSeek Harness 的终端、网页、Windows 桌面与 RESTful API 运维插件。用户与 Agent 共享可见终端、软件窗口、网页和请求记录，环境与凭据由插件及 DSH 服务统一管理。
 
-## 从终端告警查到 API 响应（v0.22.0）
+## 从终端告警查到 API 响应（v0.22.1）
 
-1. 在 **终端 → 环境** 输入 `核心交换 GW-05`，调换词序也能找到设备。点击星标收藏，或在「批量管理」中收藏当前勾选的结果。撤销只移除本次新增的收藏。可按最近使用、已连接筛选，API 环境可按已登录筛选。
+1. 在 **终端 → 环境** 输入 `核心交换 GW-05`，调换词序也能找到设备。组合搜索里的单个英文字母按独立词匹配，例如“生产 A”会排除仅在账号 admin 中出现 a 的其他环境。点击星标收藏，或在「批量管理」中收藏当前勾选的结果。撤销只移除本次新增的收藏。可按最近使用、已连接筛选，API 环境可按已登录筛选。
 2. 标签挤满时，点标签旁的数字，按名称、地址或状态查找已有会话。右键标签或按 `Shift+F10` 可固定它。打开「搜索输出」输入 `LINK_FAULT`，立即显示第一条。用 Enter、Shift+Enter 前后切换，或从「命中清单」跳到指定行。每条连接保留独立的搜索内容。Esc 退出并恢复阅读位置，日志移出缓存时会提示。
 3. 要从 `port-084` 查询端口 84，在 **API → 环境** 中编辑目标，选择「关联终端环境」，填写设备实际支持的「端口 GET 草稿路径」，例如 `/interfaces/{port}`。回到终端查找该行，点「端口 84 · 生成 API 草稿」，核对设备、地址和路径后选择目标。没有映射时只能复制原文。生成草稿不会访问设备，点击「发送」才执行。连接重建或映射改变后需重新核对。
 4. **API → 记录** 中选择一条请求，「用作草稿」切换到原环境，仅复制方法和脱敏路径，清空查询参数、临时请求头与正文。编辑或发送前可撤回。原环境的登录状态和公共请求头仍适用。「对比上次」从当前对话中找同环境、同方法、同 URL 的上一条成功响应，对比完整 JSON，区分字段新增、移除和 `null → 0`。HTTP 2xx 后请继续检查业务结果。
@@ -166,14 +166,14 @@ Remote Ops → **设置 → 更新**，选择并保存来源，点击 **仅检�
 ```text
 remote-ops/
   latest.json
-  dsh-remote-ops-v0.22.0.tgz
-  SHA256SUMS-dsh-remote-ops-v0.22.0.txt
+  dsh-remote-ops-v0.22.1.tgz
+  SHA256SUMS-dsh-remote-ops-v0.22.1.txt
 ```
 
 上传方先放入官方 tgz 和 SHA256，再运行随包脚本生成清单：
 
 ```sh
-node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.22.0.tgz
+node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.22.1.tgz
 ```
 
 已安装的包中脚本位于 `<plugin-root>/scripts/create-update-manifest.mjs`。可加第二个参数指定上级目录的 `latest.json`，从而把各版本保存在子目录；输出目录需已存在。脚本校验 SHA256、包名、版本和 bundle 后原子写入清单，拒绝覆盖更高版本。**先上传 tgz 和 SHA256，最后发布 latest.json**；将该目录发布到 HTTP/HTTPS 服务。GitHub Release 提供 tgz 和 SHA256 校验文件。
@@ -296,7 +296,7 @@ node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/ds
 使用 DSH 官方插件管理器安装 release 压缩包。包内的 `dsh.bundle.patch` 声明会自动把插件加入 profile，不需要手工复制 patch。
 
 ```sh
-dsh plugin --profile web add ./dsh-remote-ops-v0.22.0.tgz
+dsh plugin --profile web add ./dsh-remote-ops-v0.22.1.tgz
 dsh web
 ```
 

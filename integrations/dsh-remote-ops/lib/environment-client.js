@@ -115,7 +115,9 @@ export function createEnvironmentManager(React) {
       const name = env.group || 'default';
       if (group && name !== group) continue;
       const fields = [env.name, name, describe(env)].join(' ').toLowerCase();
-      if (query && !words.every(word => fields.includes(word))) continue;
+      // "生产 A" must not select 生产 B just because both accounts are admin.
+      if (query && !words.every(word => words.length>1 && /^[a-z]$/.test(word)
+        ? fields.split(/[^a-z0-9]+/).includes(word) : fields.includes(word))) continue;
       if (!sections.has(name)) sections.set(name, []);
       sections.get(name).push(env);
       if (!collapsed.includes(name)) visible.push(env);

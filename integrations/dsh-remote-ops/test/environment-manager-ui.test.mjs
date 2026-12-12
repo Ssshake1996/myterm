@@ -87,3 +87,17 @@ test('environment search matches every token across fields, including reversed o
   assert.deepEqual(rows(), ['a']);
   view.unmount();
 });
+
+test('single-letter selectors in combined search cannot match a shared account substring in a batch',()=>{
+  const view=mount({environments:[
+    {id:'a',name:'布局生产 A',group:'布局生产'},{id:'b',name:'布局生产 B',group:'布局生产'}
+  ],describe:()=> 'SSH · admin@127.0.0.1:22'});
+  for(const query of ['生产 A','a 生产','布局生产   A']){
+    view.props.search=query;view.render();
+    assert.deepEqual(view.nodes().filter(n=>n.type==='article').map(n=>n.props['data-environment-row']),['a']);
+  }
+  view.selectAll();
+  assert.equal(view.field('选择当前结果').props.checked,true);
+  assert.equal(view.button('删除所选（1）').props.disabled,false);
+  view.unmount();
+});

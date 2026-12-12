@@ -532,7 +532,7 @@ window.__ModuleLoader__.load({
     const refreshNotices = createRefreshNoticeGate((() => { try { return sessionStorage; } catch { return undefined; } })());
     const updateRecovery = createUpdateRecovery((() => { try { return sessionStorage; } catch { return undefined; } })());
     const requestErrorDetails = message => h(React.Fragment, null, h("strong", null, message.split("\n")[0]), h("details", null, h("summary", null, "错误详情"), h("div", { style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, message.split("\n").slice(1).join("\n") || message)));
-    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.22.0", update: { currentVersion: "0.22.0", latestVersion: "0.22.0", updateAvailable: false } };
+    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.22.1", update: { currentVersion: "0.22.1", latestVersion: "0.22.1", updateAvailable: false } };
     const terminalScreenModel = (value, rows = 40, columns = 160, options = {}) => {
       const source = String(value ?? "");
       let rendition = {};
@@ -3383,7 +3383,9 @@ window.__ModuleLoader__.load({
           const name = env.group || 'default';
           if (group && name !== group) continue;
           const fields = [env.name, name, describe(env)].join(' ').toLowerCase();
-          if (query && !words.every(word => fields.includes(word))) continue;
+          // "生产 A" must not select 生产 B just because both accounts are admin.
+          if (query && !words.every(word => words.length>1 && /^[a-z]$/.test(word)
+            ? fields.split(/[^a-z0-9]+/).includes(word) : fields.includes(word))) continue;
           if (!sections.has(name)) sections.set(name, []);
           sections.get(name).push(env);
           if (!collapsed.includes(name)) visible.push(env);

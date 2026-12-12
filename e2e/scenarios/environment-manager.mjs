@@ -48,11 +48,15 @@ export async function verifyEnvironmentManager(t, { api, device, apiUrl }) {
     await test.click();
     // Leave the API group collapsed through the remaining drawer and form operations.
   });
-  await t.step('抽屉以分组选择节省空间，仅连接与更多操作外露', async () => {
+  await t.step('抽屉以分组选择节省空间，保留收藏、连接与更多操作', async () => {
     await selectGroup('布局生产');
     assert.equal(await manager().locator('[data-environment-row]').count(), 2);
     assert.equal(await row('布局生产 A').getByRole('button', { name: '连接', exact: true }).isVisible(), true);
-    assert.equal(await row('布局生产 A').getByRole('button').count(), 2);
+    const star=row('布局生产 A').getByRole('button',{name:'收藏 布局生产 A',exact:true});
+    assert.equal(await star.getAttribute('aria-pressed'),'false');
+    await star.click();
+    assert.equal(await star.getAttribute('aria-pressed'),'true');
+    assert.equal(await row('布局生产 A').getByRole('button').count(), 3);
     assert.equal(await manager().getByRole('button', { name: /^删除/ }).count(), 0);
     const more = row('布局生产 A').getByRole('button', { name: '更多环境操作 布局生产 A', exact: true });
     await more.focus(); await p.keyboard.press('Enter');

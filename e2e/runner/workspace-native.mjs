@@ -107,6 +107,8 @@ export async function verifyWorkflows({page,panel,owner,api,action,until,ssh,doc
     await until(async()=>await tabs.getByRole('tab').first().getAttribute('aria-label')==='东区 / 网关 GW-05','pinned first',4000);
     await button('环境管理').click();
     const filter=panel.getByRole('searchbox').filter({visible:true}).first();
+    await filter.fill('核心交换 A');
+    assert.equal(await panel.locator('[data-environment-row]:visible').count(),0);
     for(const text of ['GW-05 核心交换','核心交换 GW-05']){
       await filter.fill(text);await button('收藏 东区 / 网关 GW-05').waitFor();
       assert.equal(await button('切换').count(),1);

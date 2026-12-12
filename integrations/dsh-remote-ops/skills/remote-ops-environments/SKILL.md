@@ -170,6 +170,6 @@ Use `remote_terminal_logs` and `remote_terminal_log_export` to export Telnet log
 
 ## Finding environments and reviewing transfers (v0.22+)
 
-Space-separated terms match across group, name and endpoint in any order. In 环境, use 收藏, 最近 or 已连接 (API uses 已登录). 批量管理 → 收藏所选 has an undo for just the new favorites. Check the visible selection again after filtering. Clicking 切换 reuses an existing connection. Use actual IDs for tools. GUI favorites are local preferences.
+Space-separated terms match across group, name and endpoint in any order. In multi-term queries a single ASCII letter matches a distinct token. For example, 生产 A excludes 生产 B even with a shared admin account. In 环境, use 收藏, 最近 or 已连接 (API uses 已登录). 批量管理 → 收藏所选 has an undo for just the new favorites. Check the visible selection again after filtering. Clicking 切换 reuses an existing connection. Use actual IDs for tools. GUI favorites are local preferences.
 
 In 文件, click 已选 to review items hidden by filters. Verify direction and remove unwanted items before copying. The GUI can stop, skip, auto-rename duplicate files or overwrite on confirmation. Direct tools retain their own overwrite options. Never infer overwrite consent from a selection. Check item results before retrying.
