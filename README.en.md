@@ -18,6 +18,14 @@
 
 These screenshots show v0.9.2 installed in real DSH 0.2.0-rc.2; the installed package matches the official Release SHA256. A deterministic test provider drives real tools against isolated local SSH, web and API services.
 
+## Choose a group while creating an environment (v0.23.1)
+
+Open **环境 → 终端环境 → + 环境** and click **环境分组**. SSH, Telnet and Serial share the terminal group list, including empty groups. Type to filter, then click an option or use the arrow keys and Enter. The **API 分组** picker under **环境 → API → 新建 API 环境** lists groups from API environments only.
+
+- A new entry inherits the selected group. From the all-groups view it starts in **默认分组** (`default`).
+- Type a new name and choose **新建分组** to create it when the environment is saved. Escape dismisses the list and retains the previous selection. Canceling the form leaves no new group.
+- To move an existing environment, choose **更多环境操作 → 编辑**, select a group and save.
+
 ## Run a command on a saved Windows host (v0.23.0)
 
 > Use Remote Ops on “Windows Lab” to report the hostname, free space on C: and the Spooler service status. Read only.
@@ -185,14 +193,14 @@ For a 404, first identify whether the failed URL is `/api/dsh-remote-ops/state` 
 
 ## Manual intranet HTTP/HTTPS updates
 
-The current stable release is v0.23.0. It adds command execution by saved Windows environment and live output. [Release notes](docs/releases/dsh-remote-ops-v0.23.0.md)
+The current stable release is v0.23.1. It adds a searchable group picker to terminal and API environment forms. [Release notes](docs/releases/dsh-remote-ops-v0.23.1.md)
 
 Open Remote Ops → **设置 → 更新**, save a source, then choose **仅检查版本** (check only) or **检查并更新** (check and install). Choose the default GitHub Release source or an intranet HTTP/HTTPS URL. Clicking a button starts the check; a newer stable version can then be installed. Running and installed versions are shown separately. Compatible updates automatically activate when ongoing work finishes; the view reports the waiting reason and the resulting running version.
 
-Keep `latest.json`, `dsh-remote-ops-v0.23.0.tgz` and `SHA256SUMS-dsh-remote-ops-v0.23.0.txt` in the feed directory. Generate the manifest from the unchanged official release pair:
+Keep `latest.json`, `dsh-remote-ops-v0.23.1.tgz` and `SHA256SUMS-dsh-remote-ops-v0.23.1.txt` in the feed directory. Generate the manifest from the unchanged official release pair:
 
 ```sh
-node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.23.0.tgz
+node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.23.1.tgz
 ```
 
 The installed package also includes `scripts/create-update-manifest.mjs`. An optional second argument chooses an existing parent directory's `latest.json`, allowing version subdirectories. The script verifies checksum and package identity, refuses a lower version, and writes the manifest atomically. Upload the tgz/checksum first and publish the manifest last. Serve the directory over HTTP/HTTPS. GitHub Release provides the tgz and SHA256 checksum file.
@@ -311,7 +319,7 @@ XPath/CSS/role/label/text/placeholder, iframes, popups, optional saved login/flo
 Download the package from the [latest stable release](https://github.com/Ssshake1996/myterm/releases/latest), then run:
 
 ```powershell
-dsh plugin --profile web add .\dsh-remote-ops-v0.23.0.tgz
+dsh plugin --profile web add .\dsh-remote-ops-v0.23.1.tgz
 dsh web
 ```
 
@@ -358,15 +366,15 @@ the reference in the environment file.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass `
-  -File scripts/release-dsh-remote-ops.ps1 -Version 0.23.0
+  -File scripts/release-dsh-remote-ops.ps1 -Version 0.23.1
 ```
 
 The cross-platform implementation is `scripts/release-dsh-remote-ops.mjs`;
 the PowerShell command delegates to it.
 
 ```sh
-node scripts/release-dsh-remote-ops.mjs 0.23.0
-node scripts/release-dsh-remote-ops.mjs 0.23.0 --dry-run
+node scripts/release-dsh-remote-ops.mjs 0.23.1
+node scripts/release-dsh-remote-ops.mjs 0.23.1 --dry-run
 ```
 
 Before changing git, the script verifies the package, lockfile, runtime and

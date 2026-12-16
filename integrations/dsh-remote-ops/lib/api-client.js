@@ -57,7 +57,7 @@ export function historyDraft(detail,env){
   return {environment:env.id,path,method:detail.method,headers:'{}',body:'',expectedTarget:apiDraftTarget(env)};
 }
 
-export function createApiPanel(React, request, EnvironmentManager) {
+export function createApiPanel(React, request, EnvironmentManager, EnvironmentGroupPicker) {
   const {createElement:h,useState,useEffect,useCallback,useRef}=React;
   const style=`
     .ro-api__note,.ro-api__compare{border-inline-start:3px solid var(--ro-accent);background:var(--ro-soft);padding:8px 10px;border-radius:5px;display:grid;gap:6px;overflow-wrap:anywhere;font-size:12px}
@@ -143,7 +143,7 @@ export function createApiPanel(React, request, EnvironmentManager) {
       const {headersText,advancedText,...base}=form,advanced=JSON.parse(advancedText);
       if(!advanced||typeof advanced!=='object'||Array.isArray(advanced)||Object.keys(advanced).some(k=>!['auth','headerRefs','caPem'].includes(k)))throw Error('高级配置仅支持 auth、headerRefs、caPem 对象字段');
       const environment={...base,...advanced,headers:JSON.parse(headersText),auth:{...base.auth,...advanced.auth}};
-      const result=await post({action:'environment.save',environment,password});if(result&&alive.current){patch({environment:result.id});setForm(null);setPassword('');}
+      const result=await post({action:'environment.save',environment,password});if(result&&alive.current){patch({environment:result.id});if(envGroup)setEnvGroup(environment.group);setForm(null);setPassword('');}
     }catch(err){setError(err.message);}};
     const execute=async kind=>{if(!selected)return;try{
       const args={environment:selected.id,requestId:(kind==='login'?'login-':'request-')+crypto.randomUUID()};
@@ -157,9 +157,12 @@ export function createApiPanel(React, request, EnvironmentManager) {
       const link=document.createElement('a');link.href=url;link.download='remote-ops-api-records.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }catch(err){setError(err.message);}finally{if(alive.current)setBusy(false);}};
     const badge=(state,label)=>h('span',{className:'ro-api__badge','data-state':state},label??statusLabel(state));
+    const apiGroups=[...new Set(data.environments.map(env=>env.group))].sort();
     const formView=form?h('form',{className:'ro-api__card',onSubmit:save},
       h('header',null,h('strong',null,form.id?'编辑 API 环境':'新建 API 环境')),
-      h('div',{className:'ro-api__form'},field('API 环境名称','name',{required:true}),field('API 分组','group'),field('Base URL','baseUrl',{required:true,placeholder:'https://device.example/api/v1',wide:true}),
+      h('div',{className:'ro-api__form'},field('API 环境名称','name',{required:true}),
+        h(EnvironmentGroupPicker,{kind:'api',groups:apiGroups,value:form.group,onChange:group=>setForm({...form,group})}),
+        field('Base URL','baseUrl',{required:true,placeholder:'https://device.example/api/v1',wide:true}),
         h('label',null,'关联终端环境（可选）',h('select',{'aria-label':'关联终端环境',value:form.sshEnvironmentId,onChange:e=>setForm({...form,sshEnvironmentId:e.target.value,portPathTemplate:''})},h('option',{value:''},'独立 API 环境'),sshEnvironments.map(env=>h('option',{key:env.id,value:env.id},env.name)))),field('超时（毫秒）','timeoutMs',{type:'number',min:100,max:120000}),
         form.sshEnvironmentId?field('端口 GET 草稿路径（可选）','portPathTemplate',{wide:true,placeholder:'/interfaces/{port}'}):null,
         h('label',null,'认证方式',h('select',{'aria-label':'API 认证方式',value:form.auth.mode,onChange:e=>setForm({...form,auth:{...form.auth,mode:e.target.value}})},h('option',{value:'token'},'登录获取 Token'),h('option',{value:'cookie'},'登录获取 Cookie'),h('option',{value:'none'},'无需登录'))),
@@ -174,7 +177,7 @@ export function createApiPanel(React, request, EnvironmentManager) {
     const httpBadge=code=>code?h('span',{className:'ro-api__http','data-kind':code>=200&&code<300?'ok':code>=400?'error':'other'},'HTTP '+code):null;
     const notices=h(React.Fragment,null,error?h('div',{className:'ro-api__error',role:'alert'},error,button('刷新',()=>{setError('');void refresh();})):null,loading?h('div',{role:'status'},'正在读取 API 环境…'):null);
     const environments=h('section',{className:'ro-api ro-api--environments','aria-label':'API 环境管理',hidden:!manage,onKeyDown:onEnvironmentKeyDown},manage?notices:null,formView??h(EnvironmentManager,{
-        kind:'api',environments:data.environments,groups:[...new Set(data.environments.map(env=>env.group))].sort(),search:envSearch,onSearch:setEnvSearch,group:envGroup,onGroup:setEnvGroup,busy,hidden:!manage,ask:askPanel,
+        kind:'api',environments:data.environments,groups:apiGroups,search:envSearch,onSearch:setEnvSearch,group:envGroup,onGroup:setEnvGroup,busy,hidden:!manage,ask:askPanel,
         recentId:selected?.id, isActive:env=>data.sessions.some(s=>s.environment===env.id),
         onCreate:()=>edit(),onEdit:edit,onPrimary:env=>{patch({environment:env.id});onUse?.();},primaryLabel:'使用',
         onDelete:async env=>{const value=await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'environment.delete',environment:env.id,sessionId})});if(alive.current){await refresh();if(value.result?.deleted&&draft.environment===env.id)patch({environment:''});}return !!value.result?.deleted;},

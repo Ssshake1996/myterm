@@ -1,3 +1,92 @@
+// The display label is local. Both stores continue to use the key "default".
+function groupLabel(name, groups) {
+  return name === 'default' ? (groups.includes('默认分组') ? '默认分组（default）' : '默认分组') : name;
+}
+
+export function createEnvironmentGroupPicker(React) {
+  const { createElement: h, useEffect, useRef, useState } = React;
+  const style = `
+    .dsh-remote-ops__groupPicker{position:relative;min-width:0;align-self:start;width:100%}
+    .dsh-remote-ops__groupPicker .ro-group-field{position:relative;display:block}
+    .dsh-remote-ops__groupPicker .ro-group-field input{width:100%;box-sizing:border-box;padding-right:30px;text-overflow:ellipsis}
+    .ro-group-field::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid var(--ro-muted);border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+    .ro-group-field[data-open=true]::after{transform:translateY(-30%) rotate(225deg)}
+    .ro-group-list{position:absolute;inset:auto 0;top:calc(100% + 4px);z-index:5;padding:4px;max-height:min(200px,32vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--ro-border);border-radius:7px;background:var(--ro-bg);color:var(--ro-text);box-shadow:0 5px 18px #0002;font-size:13px}
+    .dsh-remote-ops__groupPicker .ro-group-list>*{display:flex;align-items:center;gap:6px;min-height:32px;padding:5px 8px;border-radius:4px;overflow-wrap:anywhere}
+    .dsh-remote-ops__groupPicker .ro-group-list>button{width:100%;justify-content:flex-start;text-align:start;cursor:pointer;background:none;border:0;white-space:normal;color:inherit;font-size:inherit;height:auto}
+    .dsh-remote-ops__groupPicker .ro-group-list>button:hover,.dsh-remote-ops__groupPicker .ro-group-list>[data-active=true]{background:color-mix(in srgb,var(--ro-accent) 12%,var(--ro-bg))}
+    .ro-group-list>[aria-selected=true]::after{content:"✓";margin-left:auto;color:var(--ro-accent)}
+    .dsh-remote-ops__groupPicker .ro-group-list>[data-create=true]{color:var(--ro-accent)}
+    .ro-group-list>[role=status]{color:var(--ro-muted);font-size:12px}
+  `;
+  return function EnvironmentGroupPicker({ kind, groups, value, onChange }) {
+    const id = React.useId(), listId = id + '-choices', list = useRef(null);
+    const [query, setQuery] = useState(null), [highlight, setHighlight] = useState(null);
+    const open = query !== null, text = query?.trim() || '', needle = text.toLowerCase();
+    const label = kind === 'api' ? 'API 分组' : '环境分组';
+    // Include empty terminal groups and the current unsaved choice. Creating a
+    // group only changes the form draft until environment.save succeeds.
+    const known = new Set(['default', ...groups, value].filter(Boolean));
+    const names = [...known];
+    const options = names.filter(name => name.toLowerCase().includes(needle) || groupLabel(name, names).toLowerCase().includes(needle));
+    const exact = known.has(text) ? text : options.find(name => groupLabel(name, names) === text);
+    let error = '';
+    if (text && !exact) {
+      if (kind === 'api') {
+        if (text.length > 120) error = 'API 分组名称最多 120 个字符';
+      } else if (text.length > 64 || /[<>:"/\\|?*\x00-\x1f]|[.]$|--/.test(text)) {
+        error = '分组名最多 64 个字符，请避开路径符号、连续短横线和末尾的点';
+      } else if (names.some(name => name.toLowerCase() === needle)) {
+        error = '已有同名分组，请直接选择';
+      }
+      if (!error) options.push(text);
+    }
+    const active = options.includes(highlight) ? highlight : (exact || (!text && value) || options[0]);
+    const close = () => { setQuery(null); setHighlight(null); };
+    const show = () => { if (!open) setQuery(''); };
+    const choose = name => { onChange(name); close(); };
+    useEffect(() => { if (open) list.current?.scrollIntoView({ block: 'nearest' }); }, [open]);
+    useEffect(() => {
+      if (open && active) list.current?.children[options.indexOf(active)]?.scrollIntoView({ block: 'nearest' });
+    }, [open, active, query]);
+    const onKeyDown = event => {
+      if (event.isComposing || event.nativeEvent?.isComposing) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!open) return show();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        if (options.length) setHighlight(options[(options.indexOf(active) + step + options.length) % options.length]);
+      } else if (!open && event.key === 'Enter') {
+        event.preventDefault();
+        show();
+      } else if (open && (event.key === 'Enter' || event.key === 'Escape')) {
+        event.preventDefault();
+        if (event.key === 'Escape') close();
+        else if (active) choose(active);
+      }
+    };
+    return h('div', { className: 'dsh-remote-ops__groupPicker' },
+      h('style', null, style),
+      h('label', { htmlFor: id }, label,
+        h('span', { className: 'ro-group-field', 'data-open': open },
+          h('input', { id, role: 'combobox', autoComplete: 'off', 'aria-autocomplete': 'list', 'aria-expanded': open,
+            'aria-controls': open ? listId : undefined, 'aria-activedescendant': open && active ? listId + '-' + options.indexOf(active) : undefined,
+            value: open ? query : groupLabel(value, names), placeholder: '搜索或输入新分组名称',
+            onFocus: show, onClick: show, onBlur: close, onKeyDown,
+            onChange: e => { setQuery(e.target.value); setHighlight(null); } }))),
+      // DSH focuses the containing pane on pointerdown over non-interactive elements.
+      // Keep DOM focus on the combobox until the option click is delivered.
+      open && h('div', { id: listId, ref: list, role: 'listbox', 'aria-label': label + '选项', className: 'ro-group-list',
+        onPointerDown: e => e.stopPropagation(), onMouseDown: e => e.preventDefault() },
+        options.map((name, index) => {
+          const create = !known.has(name), title = create ? '新建分组“' + name + '”' : groupLabel(name, names);
+          return h('button', { key: name, type: 'button', tabIndex: -1, id: listId + '-' + index, role: 'option', 'aria-label': title, 'aria-selected': name === value,
+            'data-active': name === active, 'data-create': create, onClick: () => choose(name) }, create ? '＋ ' + title : title);
+        }),
+        error && h('div', { role: 'status' }, error)));
+  };
+}
+
 // Shared, local UI state for SSH and API environment management.
 export function createEnvironmentManager(React) {
   const { createElement: h, useEffect, useRef, useState } = React;
@@ -114,7 +203,7 @@ export function createEnvironmentManager(React) {
       if (filter === 'active' && !isActive?.(env)) continue;
       const name = env.group || 'default';
       if (group && name !== group) continue;
-      const fields = [env.name, name, describe(env)].join(' ').toLowerCase();
+      const fields = [env.name, name, groupLabel(name, groups), describe(env)].join(' ').toLowerCase();
       // "生产 A" must not select 生产 B just because both accounts are admin.
       if (query && !words.every(word => words.length>1 && /^[a-z]$/.test(word)
         ? fields.split(/[^a-z0-9]+/).includes(word) : fields.includes(word))) continue;
@@ -195,18 +284,18 @@ export function createEnvironmentManager(React) {
         [['all','全部'], ['favorites','收藏'], ['recent','最近'], ['active',kind === 'ssh' ? '已连接' : '已登录']].map(([value,label]) =>
           h('button', { key:value, type:'button', disabled:locked, 'aria-pressed':filter===value, onClick:()=>setFilter(value) }, label)),
         undo.length ? h('button', {type:'button', onClick:()=>{ updateFavorites(favorites.filter(id => !undo.includes(id))); setNotice('已撤销本次收藏'); }}, '撤销收藏') : null),
-      h('div', { className: 'dsh-remote-ops__environmentMobileGroup' }, h('select', { 'aria-label': title + ' 环境分组', value: group, disabled: locked, onChange: e => selectGroup(e.target.value) }, h('option', { value: '' }, '全部分组'), groups.map(name => h('option', { key: name, value: name }, name))), createGroup),
+      h('div', { className: 'dsh-remote-ops__environmentMobileGroup' }, h('select', { 'aria-label': title + ' 环境分组', value: group, disabled: locked, onChange: e => selectGroup(e.target.value) }, h('option', { value: '' }, '全部分组'), groups.map(name => h('option', { key: name, value: name }, groupLabel(name, groups)))), createGroup),
       h('div', { className: 'dsh-remote-ops__environmentColumns' },
-        h('nav', { className: 'dsh-remote-ops__environmentGroups', 'aria-label': title + ' 分组' }, ['', ...groups].map(name => h('button', { type: 'button', key: name, 'aria-label': '筛选分组 ' + (name || '全部分组'), 'aria-pressed': group === name, disabled: locked, onClick: () => selectGroup(name) }, h('span', null, name || '全部分组'), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, environments.filter(env => !name || env.group === name).length))), createGroup),
+        h('nav', { className: 'dsh-remote-ops__environmentGroups', 'aria-label': title + ' 分组' }, ['', ...groups].map(name => h('button', { type: 'button', key: name, 'aria-label': '筛选分组 ' + (groupLabel(name, groups) || '全部分组'), 'aria-pressed': group === name, disabled: locked, onClick: () => selectGroup(name) }, h('span', null, groupLabel(name, groups) || '全部分组'), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, environments.filter(env => !name || env.group === name).length))), createGroup),
         h('div', { className: 'dsh-remote-ops__environmentList' },
-          h('div', { className: 'dsh-remote-ops__environmentListHead' }, h('strong', null, group || '全部环境'), groupEntries.length ? h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', 'aria-label': '分组操作 ' + group, 'aria-expanded': menu?.key === 'group', disabled: locked, onClick: e => showMenu(e, 'group', groupEntries, environments.some(env => env.group === group) ? '分组内仍有环境，仅空分组可删除。' : '') }, '⋯') : null, h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', disabled: locked, onClick: () => { setBatch(!batch); setSelected([]); setNotice(''); dismiss(); } }, batch ? '完成' : '批量管理')),
+          h('div', { className: 'dsh-remote-ops__environmentListHead' }, h('strong', null, groupLabel(group, groups) || '全部环境'), groupEntries.length ? h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', 'aria-label': '分组操作 ' + group, 'aria-expanded': menu?.key === 'group', disabled: locked, onClick: e => showMenu(e, 'group', groupEntries, environments.some(env => env.group === group) ? '分组内仍有环境，仅空分组可删除。' : '') }, '⋯') : null, h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', disabled: locked, onClick: () => { setBatch(!batch); setSelected([]); setNotice(''); dismiss(); } }, batch ? '完成' : '批量管理')),
           batch ? h('div', { className: 'dsh-remote-ops__environmentBatch' }, h('label', null, h('input', { type: 'checkbox', 'aria-label': '选择当前结果', disabled: locked || !visible.length, checked: !!visible.length && visible.every(env => selected.includes(env.id)), onChange: e => setSelected(e.target.checked ? visible.map(env => env.id) : []) }), '已选 ' + selected.length), h('button', { type:'button', disabled:locked || !selected.length, onClick:favoriteBatch }, '收藏所选'), h('button', { type: 'button', className: 'dsh-remote-ops__dangerAction', disabled: locked || !selected.length, onClick: () => void remove(visible.filter(env => selected.includes(env.id))) }, pending ? '删除中…' : `删除所选（${selected.length}）`)) : null,
           shownGroups.map(([name, items], index) => {
             const expanded = !collapsed.includes(name);
             const id = groupListId + '-group-' + index;
             return h('div', { key: name, className: 'dsh-remote-ops__environmentSection' },
-              h('button', { type: 'button', className: 'dsh-remote-ops__groupToggle', title: name, 'aria-label': '分组 ' + name, 'aria-expanded': expanded, 'aria-controls': id, onClick: () => toggleGroup(name) },
-                h('span', null, name), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, items.length)),
+              h('button', { type: 'button', className: 'dsh-remote-ops__groupToggle', title: name, 'aria-label': '分组 ' + groupLabel(name, groups), 'aria-expanded': expanded, 'aria-controls': id, onClick: () => toggleGroup(name) },
+                h('span', null, groupLabel(name, groups)), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, items.length)),
               h('div', { id, hidden: !expanded }, expanded && (items.length ? items.map(renderRow) : h('div', { className: 'dsh-remote-ops__environmentEmpty' }, '此分组还没有环境'))));
           }),
           !shownGroups.length ? h('div', { className: 'dsh-remote-ops__environmentEmpty' }, filtering ? '没有匹配的环境' : '还没有环境，可点击上方新增。', filtering ? h('button',{type:'button',onClick:()=>{onSearch('');onGroup('');setFilter('all');}},'清除筛选') : null) : null,

@@ -11,6 +11,10 @@ The result area has **响应 / 记录** tabs. Expand JSON arrows, then click a f
 
 Use the top-left **返回工作区** button to leave environment management and restore the current API request draft. Choose a Token extraction pointer from the actual login response.
 
+For **新建 API 环境** and **更多环境操作 → 编辑**, click **API 分组** to search and select an existing API group. The form inherits the selected group or uses **默认分组** (`default`) when creating from all groups. Type a new name and choose **新建分组** to add it on save. Escape dismisses the list and cancel discards the draft.
+
+Use exact `environments[].group` values from `remote_api_environment_list`. Pass `group` directly to `remote_api_environment_save`, including the API `id` when moving an existing environment. Use `default` for the default group. Omit `group` on unrelated edits. Verify the saved ID and group by listing again. API groups come from saved API entries and are independent of terminal group tools.
+
 In **环境 → API**, filter by group or search, then choose **使用** to select the environment and return to the request workspace; this alone does not log in or send a request. **编辑** stays visible; set the group in the edit form. **更多环境操作 → 删除环境** opens a confirmation, and **批量管理 → 删除所选** confirms the selected names and addresses. Deletion removes configuration and login sessions but keeps execution records; an environment with an active request is retained with an error. Read the result before retrying failed items.
 
 ## Fast path

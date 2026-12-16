@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEnvironmentManager } from '../lib/environment-client.js';
+import { createEnvironmentGroupPicker, createEnvironmentManager } from '../lib/environment-client.js';
 
 const tick = () => new Promise(setImmediate);
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
-function mount(overrides = {}) {
+function mount(overrides = {}, factory = createEnvironmentManager) {
   let index = 0, tree;
   const hooks = [], effects = [], hook = () => hooks[index++] ??= {};
   const React = {
@@ -15,7 +15,7 @@ function mount(overrides = {}) {
     useEffect(effect, deps) { const slot = hook(); if (!slot.deps || deps.some((value, i) => value !== slot.deps[i])) { slot.deps = deps; effects.push(() => { slot.cleanup?.(); slot.cleanup = effect(); }); } },
   };
   const props = { kind: 'ssh', environments: [{ id: 'a', name: 'Same name', group: 'one' }, { id: 'b', name: 'Same name', group: 'two' }], groups: ['one', 'two'], search: '', group: '', onGroup() {}, onSearch() {}, describe: env => env.group, ask: async () => true, onDelete: async () => true, ...overrides };
-  const Manager = createEnvironmentManager(React);
+  const Manager = factory(React);
   const render = () => { index = 0; tree = Manager(props); effects.splice(0).forEach(run => run()); return tree; };
   const nodes = () => { const list = []; const visit = node => { if (node && typeof node === 'object') { list.push(node); node.children?.forEach(visit); } }; visit(tree); return list; };
   const button = label => nodes().find(node => node.type === 'button' && node.children.includes(label));
@@ -24,6 +24,93 @@ function mount(overrides = {}) {
   render();
   return { props, render, nodes, button, field, selectAll, unmount: () => hooks.forEach(slot => slot.cleanup?.()) };
 }
+
+function picker(overrides = {}) {
+  const changes = [];
+  const view = mount({ kind: 'ssh', value: 'default', groups: ['Lab', '机房甲', '机房乙', 'Lab'],
+    onChange: name => { changes.push(name); view.props.value = name; }, ...overrides }, createEnvironmentGroupPicker);
+  const input = () => view.nodes().find(n => n.props.role === 'combobox').props;
+  const options = () => view.nodes().filter(n => n.props.role === 'option');
+  const type = value => { input().onChange({ target: { value } }); view.render(); };
+  const key = (key, composing = false) => {
+    let prevented = false;
+    input().onKeyDown({ key, nativeEvent: { isComposing: composing }, preventDefault: () => { prevented = true; } });
+    view.render();
+    return prevented;
+  };
+  return { ...view, input, options, type, key, changes };
+}
+
+test('group picker lists every saved group once, selects by click and preserves the default storage key', () => {
+  const v = picker();
+  assert.equal(v.input().value, '默认分组');
+  v.input().onClick(); v.render();
+  assert.deepEqual(v.options().map(n => n.props['aria-label']), ['默认分组', 'Lab', '机房甲', '机房乙']);
+  v.type('la');
+  v.field('Lab').props.onClick(); v.render();
+  assert.equal(v.input()['aria-expanded'], false);
+  assert.equal(v.input().value, 'Lab');
+  v.input().onFocus(); v.render();
+  v.field('默认分组').props.onClick(); v.render();
+  assert.deepEqual(v.changes, ['Lab', 'default']);
+});
+
+test('group picker supports arrows and Enter, handles IME, and discards searches on Escape or blur', () => {
+  const v = picker({ value: 'Lab' });
+  v.type('机房');
+  assert.equal(v.key('Enter', true), false);
+  assert.equal(v.key('ArrowDown'), true);
+  assert.equal(v.input()['aria-activedescendant'], v.field('机房乙').props.id);
+  v.key('ArrowUp'); v.key('Enter');
+  assert.deepEqual(v.changes, ['机房甲']);
+  v.type('未保存'); assert.equal(v.key('Escape'), true);
+  v.type('过滤'); v.input().onBlur(); v.render();
+  assert.equal(v.input().value, '机房甲');
+  assert.deepEqual(v.changes, ['机房甲']);
+});
+
+test('pointer selection keeps the DSH pane from blurring the input before the click', () => {
+  const v = picker();
+  v.input().onFocus(); v.render();
+  const list = v.nodes().find(node => node.props.role === 'listbox');
+  let stopped = false, prevented = false;
+  list.props.onPointerDown({ stopPropagation: () => { stopped = true; } });
+  list.props.onMouseDown({ preventDefault: () => { prevented = true; } });
+  assert.ok(stopped && prevented);
+  const option = v.field('Lab');
+  assert.equal(option.type, 'button');
+  assert.equal(option.props.type, 'button');
+  assert.equal(option.props.tabIndex, -1);
+  option.props.onClick(); v.render();
+  assert.deepEqual(v.changes, ['Lab']);
+});
+
+test('inline group creation is a draft, stays selectable until save and respects each store’s names', () => {
+  const v = picker();
+  v.type('  办公室  '); v.key('Enter');
+  assert.deepEqual(v.changes, ['办公室']);
+  v.input().onClick(); v.render();
+  assert.equal(v.field('办公室').props['aria-selected'], true);
+  for (const bad of ['bad/name', 'x'.repeat(65), 'bad--name']) {
+    v.type(bad); assert.equal(v.options().length, 0);
+    assert.equal(v.key('Enter'), true);
+  }
+  assert.deepEqual(v.changes, ['办公室']);
+  const api = picker({ kind: 'api', groups: ['API/内网'] });
+  api.input().onClick(); api.render();
+  assert.equal(api.field('Lab'), undefined);
+  api.type('API/测试'); api.key('Enter');
+  assert.deepEqual(api.changes, ['API/测试']);
+  api.type('x'.repeat(121)); assert.equal(api.options().length, 0);
+});
+
+test('a literal 默认分组 and a partial match do not override the exact stored group', () => {
+  const v = picker({ groups: ['默认分组', '测试二组', '测试'] });
+  assert.equal(v.input().value, '默认分组（default）');
+  v.type('默认分组'); v.key('Enter');
+  v.type('测试'); v.key('Enter');
+  assert.deepEqual(v.changes, ['默认分组', '测试']);
+});
 
 test('collapsing a selected group removes its hidden rows from batch deletion', async () => {
   const deleted = [];

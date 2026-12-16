@@ -2,6 +2,14 @@
 
 面向 DeepSeek Harness 的终端、网页、Windows 桌面与 RESTful API 运维插件。用户与 Agent 共享可见终端、软件窗口、网页和请求记录，环境与凭据由插件及 DSH 服务统一管理。
 
+## 新建环境时选择已有分组（v0.23.1）
+
+打开 **环境 → 终端环境 → + 环境**，点击 **环境分组** 即可看到已有分组，包括空分组。输入关键词可筛选，点击分组或用 ↑ ↓ 和 Enter 选择。SSH、Telnet 和 Serial 共用这份列表。**环境 → API → 新建 API 环境** 中的 **API 分组** 只列出 API 环境使用的分组。
+
+- 先筛选某个分组再新建，表单会选中该组。从「全部分组」新建时选中「默认分组」。
+- 要创建分组，输入名称并选择「新建分组」，保存环境后生效。按 Esc 可收起列表并保留原选择，取消表单不会创建分组。
+- 要移动已有环境，打开该行的 **更多环境操作 → 编辑**，选择目标分组后保存。
+
 ## 让 Agent 直接在远程 Windows 上执行命令（v0.23.0）
 
 > 用 Remote Ops 连接“测试 Windows”，查看 C 盘剩余空间和 Spooler 服务状态。只查询，报告机器名和结果。
@@ -174,14 +182,14 @@ Remote Ops → **设置 → 更新**，选择并保存来源，点击 **仅检�
 ```text
 remote-ops/
   latest.json
-  dsh-remote-ops-v0.23.0.tgz
-  SHA256SUMS-dsh-remote-ops-v0.23.0.txt
+  dsh-remote-ops-v0.23.1.tgz
+  SHA256SUMS-dsh-remote-ops-v0.23.1.txt
 ```
 
 上传方先放入官方 tgz 和 SHA256，再运行随包脚本生成清单：
 
 ```sh
-node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.23.0.tgz
+node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.23.1.tgz
 ```
 
 已安装的包中脚本位于 `<plugin-root>/scripts/create-update-manifest.mjs`。可加第二个参数指定上级目录的 `latest.json`，从而把各版本保存在子目录；输出目录需已存在。脚本校验 SHA256、包名、版本和 bundle 后原子写入清单，拒绝覆盖更高版本。**先上传 tgz 和 SHA256，最后发布 latest.json**；将该目录发布到 HTTP/HTTPS 服务。GitHub Release 提供 tgz 和 SHA256 校验文件。
@@ -304,7 +312,7 @@ node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/ds
 使用 DSH 官方插件管理器安装 release 压缩包。包内的 `dsh.bundle.patch` 声明会自动把插件加入 profile，不需要手工复制 patch。
 
 ```sh
-dsh plugin --profile web add ./dsh-remote-ops-v0.23.0.tgz
+dsh plugin --profile web add ./dsh-remote-ops-v0.23.1.tgz
 dsh web
 ```
 

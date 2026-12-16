@@ -64,6 +64,10 @@ The top **终端 / 网页 / 桌面 / 文件 / API** tabs form a compact group on
 
 Open **环境 → 终端环境** for saved terminal connections or **环境 → API** for API configurations. The **返回** button at the top left returns to the previous terminal, webpage or API draft without releasing connections. Local CMD/PowerShell/WSL, SSH, TELNET and SERIAL sessions share one terminal tab strip; the selected tab is the visible terminal, while tools must still use the exact session ID returned by the plugin.
 
+In **终端环境 → + 环境** or **更多环境操作 → 编辑**, click **环境分组** to search and select a group. SSH, Telnet and Serial share terminal groups, including empty ones. A new form inherits the selected group or shows **默认分组** (`default`) from the all-groups view. Type a new name and choose **新建分组** to create it on save. Escape closes the list without changing the choice. Cancel discards the draft.
+
+For tool calls, use the exact `groups` value from `remote_environment_list` in the top-level `group` of `remote_environment_create` or `remote_environment_update`. For a move include the exact `environment` ID. Use `default` for the default group. Preserve the current group on unrelated edits by omitting `group`. Creating or moving into a new group needs only one save. Verify the ID and group by listing again.
+
 The environment page has group navigation (a dropdown in narrow panels), search, and an environment list. SSH/Telnet rows expose **进入 / 编辑 / 测试**. Row **更多环境操作** contains **新建独立连接** and **删除环境**. The selected group's **分组操作** menu renames it or deletes an empty group. **批量管理** reveals checkboxes; **删除所选** confirms exact names and addresses, and partial failures retain the failed selection with its reason. UI deletion closes the deleted environment's existing remote terminal connections; **返回** only leaves the management page. Keep this distinction when explaining the UI to a user.
 
 ## Copy and paste in the shared terminal

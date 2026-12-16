@@ -31,6 +31,14 @@
 
 ---
 
+## 新建环境时选择已有分组（v0.23.1）
+
+打开 **环境 → 终端环境 → + 环境**，点击 **环境分组** 即可看到已有分组，包括空分组。输入关键词可筛选，点击分组或用 ↑ ↓ 和 Enter 选择。SSH、Telnet 和 Serial 共用这份列表。**环境 → API → 新建 API 环境** 中的 **API 分组** 只列出 API 环境使用的分组。
+
+- 先筛选某个分组再新建，表单会选中该组。从「全部分组」新建时选中「默认分组」。
+- 要创建分组，输入名称并选择「新建分组」，保存环境后生效。按 Esc 可收起列表并保留原选择，取消表单不会创建分组。
+- 要移动已有环境，打开该行的 **更多环境操作 → 编辑**，选择目标分组后保存。
+
 ## 让 Agent 直接在远程 Windows 上执行命令（v0.23.0）
 
 > 用 Remote Ops 连接“测试 Windows”，查看 C 盘剩余空间和 Spooler 服务状态。只查询，报告机器名和结果。
@@ -309,7 +317,7 @@ Agent 可通过 `remote_environment_create/update/test` 管理和诊断环境；
 从 [最新稳定版](https://github.com/Ssshake1996/myterm/releases/latest) 下载插件包，然后执行：
 
 ```powershell
-dsh plugin --profile web add .\dsh-remote-ops-v0.23.0.tgz
+dsh plugin --profile web add .\dsh-remote-ops-v0.23.1.tgz
 dsh web
 ```
 
@@ -327,7 +335,7 @@ npm --prefix integrations/dsh-remote-ops run check
 
 ## 内网 HTTP/HTTPS 手动更新
 
-当前稳定版为 v0.23.0，支持按已保存的 Windows 环境直接执行命令并查看输出。[版本说明](docs/releases/dsh-remote-ops-v0.23.0.md)
+当前稳定版为 v0.23.1，新建和编辑环境时可搜索已有分组，也可直接新建分组。[版本说明](docs/releases/dsh-remote-ops-v0.23.1.md)
 
 Remote Ops → **设置 → 更新**，选择并保存来源，点击 **仅检查版本** 或 **检查并更新**。默认来源为 GitHub Release，也可配置内网 HTTP/HTTPS 地址。检查由点击按钮触发，找到更高的稳定版本后可安装。窗口分别显示运行版本与已安装版本；安装完成后显示等待原因，任务结束后自动热加载；“新版已生效”与运行版本共同确认结果。
 
@@ -336,14 +344,14 @@ Remote Ops → **设置 → 更新**，选择并保存来源，点击 **仅检�
 ```text
 remote-ops/
   latest.json
-  dsh-remote-ops-v0.23.0.tgz
-  SHA256SUMS-dsh-remote-ops-v0.23.0.txt
+  dsh-remote-ops-v0.23.1.tgz
+  SHA256SUMS-dsh-remote-ops-v0.23.1.txt
 ```
 
 上传方先放入官方 tgz 和 SHA256，再运行随包脚本生成清单：
 
 ```sh
-node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.23.0.tgz
+node integrations/dsh-remote-ops/scripts/create-update-manifest.mjs ./release/dsh-remote-ops-v0.23.1.tgz
 ```
 
 已安装的包中脚本位于 `<plugin-root>/scripts/create-update-manifest.mjs`。可加第二个参数指定上级目录的 `latest.json`，从而把各版本保存在子目录；输出目录需已存在。脚本校验 SHA256、包名、版本和 bundle 后原子写入清单，拒绝覆盖更高版本。**先上传 tgz 和 SHA256，最后发布 latest.json**；将该目录发布到 HTTP/HTTPS 服务。GitHub Release 提供 tgz 和 SHA256 校验文件。
@@ -386,14 +394,14 @@ SSH/Telnet 密码可通过 Agent 环境工具或 Sidebar 表单保存到 Harness
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass `
-  -File scripts/release-dsh-remote-ops.ps1 -Version 0.23.0
+  -File scripts/release-dsh-remote-ops.ps1 -Version 0.23.1
 ```
 
 发布只有一份实现：`scripts/release-dsh-remote-ops.mjs`（Node，Windows/Linux/macOS 通用）。`scripts/release-dsh-remote-ops.ps1` 只是委托它的薄封装，`-SkipPublish` 对应 `--no-push`。
 
 ```sh
-node scripts/release-dsh-remote-ops.mjs 0.23.0            # 校验、门禁、打包、提交、打 Tag、推送，并等待 Release 发布后核对包摘要
-node scripts/release-dsh-remote-ops.mjs 0.23.0 --dry-run  # 只校验、跑门禁并打包，不动 git
+node scripts/release-dsh-remote-ops.mjs 0.23.1            # 校验、门禁、打包、提交、打 Tag、推送，并等待 Release 发布后核对包摘要
+node scripts/release-dsh-remote-ops.mjs 0.23.1 --dry-run  # 只校验、跑门禁并打包，不动 git
 ```
 
 选项：`--no-push`（只在本地提交和打 Tag）、`--no-wait`（推送后不等待 Release）、`--remote <name>`、`--branch <name>`、`--wait-minutes <n>`。GitHub Release 由推送 Tag 触发的 `.github/workflows/release.yml` 创建：它校验 Tag、`package.json` 版本和发布说明一致，执行完整门禁，打包并创建（或更新）Release，上传安装包与 SHA256 文件。脚本随后下载正式包，核对其实际 SHA256、校验文件及 GitHub 提供的摘要。

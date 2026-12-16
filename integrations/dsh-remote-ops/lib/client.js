@@ -545,7 +545,7 @@ window.__ModuleLoader__.load({
     const refreshNotices = createRefreshNoticeGate((() => { try { return sessionStorage; } catch { return undefined; } })());
     const updateRecovery = createUpdateRecovery((() => { try { return sessionStorage; } catch { return undefined; } })());
     const requestErrorDetails = message => h(React.Fragment, null, h("strong", null, message.split("\n")[0]), h("details", null, h("summary", null, "错误详情"), h("div", { style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, message.split("\n").slice(1).join("\n") || message)));
-    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.23.0", update: { currentVersion: "0.23.0", latestVersion: "0.23.0", updateAvailable: false } };
+    const empty = { groups: [], environments: [], quickGroups: [], quickCommands: [], sessions: [], events: [], bound: false, pluginName: "dsh-remote-ops", pluginVersion: "0.23.1", update: { currentVersion: "0.23.1", latestVersion: "0.23.1", updateAvailable: false } };
     const terminalScreenModel = (value, rows = 40, columns = 160, options = {}) => {
       const source = String(value ?? "");
       let rendition = {};
@@ -2926,7 +2926,7 @@ window.__ModuleLoader__.load({
       const keySequence = (event) => { if (event.ctrlKey && !event.altKey && !event.metaKey) { const key = event.key.toLowerCase(); if (key === "v") return undefined; if (key.length === 1 && key >= "a" && key <= "z") return String.fromCharCode(key.charCodeAt(0) - 96); if (key === "[") return "\u001b"; if (key === "\\") return "\u001c"; if (key === "]") return "\u001d"; if (key === "^") return "\u001e"; if (key === "_") return "\u001f"; if (key === " ") return "\u0000"; } if (event.key === "Tab") return event.shiftKey ? "\u001b[Z" : "\t"; const sequences = { Enter: "\r", Escape: "\u001b", Backspace: "\u007f", Delete: "\u001b[3~", ArrowUp: "\u001b[A", ArrowDown: "\u001b[B", ArrowRight: "\u001b[C", ArrowLeft: "\u001b[D", Home: "\u001b[H", End: "\u001b[F", PageUp: "\u001b[5~", PageDown: "\u001b[6~", Insert: "\u001b[2~" }; return sequences[event.key]; };
       const addGroup = async () => { const name = await askPanel("环境分组名称", ""); if (name) { const result = await action({ action: "group.create", name }); if (result) setEnvironmentGroup(result.group); } };
       const editGroup = async (group) => { const name = await askPanel("新的环境分组名称", group); if (name && name !== group) { const result = await action({ action: "group.rename", group, name }); if (result) setEnvironmentGroup(result.group); } };
-      const openEnvironmentForm = (initial) => { setEnvironmentError(""); setEnvironmentTest(null); setEnvironmentForm({ mode: initial ? "edit" : "create", id: initial?.id ?? "", name: initial?.name ?? "", host: initial?.host ?? "", username: initial?.username ?? "root", group: initial?.group ?? (environmentGroup || snapshot.groups[0] || "default"), port: String(initial?.port ?? (initial?.transport === "telnet" ? 23 : 22)), passwordRef: initial?.passwordRef === "configured" ? "" : initial?.passwordRef ?? "", password: "", privateKeyPath: initial?.privateKeyPath ?? "", passphrase: "", passphraseConfigured: !!initial?.passphraseConfigured, clearPassphrase: false, credentialConfigured: initial?.passwordRef === "configured", ...environmentProfileValues(initial), ...environmentConnectionValues(initial), ...mmlFormValues(initial) }); };
+      const openEnvironmentForm = (initial) => { setEnvironmentError(""); setEnvironmentTest(null); setEnvironmentForm({ mode: initial ? "edit" : "create", id: initial?.id ?? "", name: initial?.name ?? "", host: initial?.host ?? "", username: initial?.username ?? "root", group: initial?.group ?? (environmentGroup || "default"), port: String(initial?.port ?? (initial?.transport === "telnet" ? 23 : 22)), passwordRef: initial?.passwordRef === "configured" ? "" : initial?.passwordRef ?? "", password: "", privateKeyPath: initial?.privateKeyPath ?? "", passphrase: "", passphraseConfigured: !!initial?.passphraseConfigured, clearPassphrase: false, credentialConfigured: initial?.passwordRef === "configured", ...environmentProfileValues(initial), ...environmentConnectionValues(initial), ...mmlFormValues(initial) }); };
       const updateEnvironmentForm = (field, value) => setEnvironmentForm((current) => current ? { ...current, [field]: value } : current);
       const saveEnvironmentForm = async event => {
         event.preventDefault();
@@ -2952,7 +2952,10 @@ window.__ModuleLoader__.load({
           if (form.clearPassphrase) body.clearPassphrase = true;
           else if (form.passphrase) body.passphrase = form.passphrase;
         }
-        if (await action(body)) { setEnvironmentForm(null); setEnvironmentTest(null); }
+        if (await action(body)) {
+          if (environmentGroup) setEnvironmentGroup(environment.group);
+          setEnvironmentForm(null); setEnvironmentTest(null);
+        }
       };
       const testSavedEnvironment = async environment => { const value = await action({ action: "environment.test", environment: environment.id }); if (value) setEnvironmentTest(value); };
       const previewInput = async (text, target = activeSession) => {
@@ -3122,13 +3125,13 @@ window.__ModuleLoader__.load({
         environmentForm.transport === "telnet" ? h("label", null, "Telnet 登录方式", h("select", { "aria-label": "Telnet 登录方式", value: environmentForm.telnetLoginMode, onChange: event => updateEnvironmentForm("telnetLoginMode", event.target.value) }, [["manual", "在终端中登录"], ["username-password", "用户名和密码"], ["password", "仅密码"], ["none", "无需登录，等待设备提示符"]].map(([value,label]) => h("option", { key: value, value }, label)))) : null,
         environmentError ? h("div", { role: "alert", className: "dsh-remote-ops__dangerAction" }, environmentError) : null,
         h("label", null, "显示名称", h("input", { value: environmentForm.name, onChange: (event) => updateEnvironmentForm("name", event.target.value), placeholder: "生产环境" })),
+        h(EnvironmentGroupPicker, { kind: "ssh", groups: snapshot.groups, value: environmentForm.group, onChange: group => updateEnvironmentForm("group", group) }),
         environmentForm.transport === "serial" ? h(SerialFields, {form:environmentForm, change:updateEnvironmentForm}) : h("label", null, "主机地址", h("input", { value: environmentForm.host, onChange: (event) => updateEnvironmentForm("host", event.target.value), placeholder: "192.168.1.10" })),
         environmentForm.transport === "serial" ? null : h("div", { className: "dsh-remote-ops__row" },
           h("label", { style: { flex: 1 } }, "用户名", h("input", { autoComplete: "username", value: environmentForm.username, onChange: (event) => updateEnvironmentForm("username", event.target.value), placeholder: "root" })),
           h("label", { style: { width: "72px" } }, "端口", h("input", { value: environmentForm.port, onChange: (event) => updateEnvironmentForm("port", event.target.value), inputMode: "numeric" })),
         ),
         h(MmlFields, { form: environmentForm, change: updateEnvironmentForm }),
-        h("label", null, "环境分组", h("input", { value: environmentForm.group, onChange: (event) => updateEnvironmentForm("group", event.target.value), placeholder: "default" })),
         environmentForm.transport === "ssh" && environmentForm.commandMode !== "mml" ? h("label", null, "目标系统", h("select", { "aria-label": "目标系统", value: environmentForm.platform, onChange: event => { updateEnvironmentForm("platform", event.target.value); if (event.target.value === "posix") updateEnvironmentForm("shell", "server-default"); } }, [["auto", "自动 / 设备 CLI"], ["windows", "Windows 桌面 / Server"], ["posix", "Linux / Unix"]].map(([value, label]) => h("option", { key: value, value }, label)))) : null,
         environmentForm.transport === "ssh" && environmentForm.commandMode !== "mml" ? h("label", null, "SSH Shell", h("select", { "aria-label": "SSH Shell", value: environmentForm.shell, disabled: environmentForm.platform === "posix", onChange: event => updateEnvironmentForm("shell", event.target.value) }, [["server-default", "服务器默认"], ["cmd", "CMD"], ["windows-powershell", "Windows PowerShell 5.1"], ["pwsh", "PowerShell 7（需目标已安装）"]].map(([value, label]) => h("option", { key: value, value }, label)))) : null,
         h("details", { className: "dsh-remote-ops__formAdvanced" }, h("summary", null, environmentForm.transport === "telnet" ? "连接、编码与登录提示符" : environmentForm.transport === "serial" ? "连接与编码" : "连接、编码与主机指纹"), h("div", { className: "dsh-remote-ops__formAdvancedBody" },
@@ -3345,6 +3348,95 @@ window.__ModuleLoader__.load({
 
     }
     // BEGIN generated environment client
+    // The display label is local. Both stores continue to use the key "default".
+    function groupLabel(name, groups) {
+      return name === 'default' ? (groups.includes('默认分组') ? '默认分组（default）' : '默认分组') : name;
+    }
+
+    function createEnvironmentGroupPicker(React) {
+      const { createElement: h, useEffect, useRef, useState } = React;
+      const style = `
+        .dsh-remote-ops__groupPicker{position:relative;min-width:0;align-self:start;width:100%}
+        .dsh-remote-ops__groupPicker .ro-group-field{position:relative;display:block}
+        .dsh-remote-ops__groupPicker .ro-group-field input{width:100%;box-sizing:border-box;padding-right:30px;text-overflow:ellipsis}
+        .ro-group-field::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid var(--ro-muted);border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+        .ro-group-field[data-open=true]::after{transform:translateY(-30%) rotate(225deg)}
+        .ro-group-list{position:absolute;inset:auto 0;top:calc(100% + 4px);z-index:5;padding:4px;max-height:min(200px,32vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--ro-border);border-radius:7px;background:var(--ro-bg);color:var(--ro-text);box-shadow:0 5px 18px #0002;font-size:13px}
+        .dsh-remote-ops__groupPicker .ro-group-list>*{display:flex;align-items:center;gap:6px;min-height:32px;padding:5px 8px;border-radius:4px;overflow-wrap:anywhere}
+        .dsh-remote-ops__groupPicker .ro-group-list>button{width:100%;justify-content:flex-start;text-align:start;cursor:pointer;background:none;border:0;white-space:normal;color:inherit;font-size:inherit;height:auto}
+        .dsh-remote-ops__groupPicker .ro-group-list>button:hover,.dsh-remote-ops__groupPicker .ro-group-list>[data-active=true]{background:color-mix(in srgb,var(--ro-accent) 12%,var(--ro-bg))}
+        .ro-group-list>[aria-selected=true]::after{content:"✓";margin-left:auto;color:var(--ro-accent)}
+        .dsh-remote-ops__groupPicker .ro-group-list>[data-create=true]{color:var(--ro-accent)}
+        .ro-group-list>[role=status]{color:var(--ro-muted);font-size:12px}
+      `;
+      return function EnvironmentGroupPicker({ kind, groups, value, onChange }) {
+        const id = React.useId(), listId = id + '-choices', list = useRef(null);
+        const [query, setQuery] = useState(null), [highlight, setHighlight] = useState(null);
+        const open = query !== null, text = query?.trim() || '', needle = text.toLowerCase();
+        const label = kind === 'api' ? 'API 分组' : '环境分组';
+        // Include empty terminal groups and the current unsaved choice. Creating a
+        // group only changes the form draft until environment.save succeeds.
+        const known = new Set(['default', ...groups, value].filter(Boolean));
+        const names = [...known];
+        const options = names.filter(name => name.toLowerCase().includes(needle) || groupLabel(name, names).toLowerCase().includes(needle));
+        const exact = known.has(text) ? text : options.find(name => groupLabel(name, names) === text);
+        let error = '';
+        if (text && !exact) {
+          if (kind === 'api') {
+            if (text.length > 120) error = 'API 分组名称最多 120 个字符';
+          } else if (text.length > 64 || /[<>:"/\\|?*\x00-\x1f]|[.]$|--/.test(text)) {
+            error = '分组名最多 64 个字符，请避开路径符号、连续短横线和末尾的点';
+          } else if (names.some(name => name.toLowerCase() === needle)) {
+            error = '已有同名分组，请直接选择';
+          }
+          if (!error) options.push(text);
+        }
+        const active = options.includes(highlight) ? highlight : (exact || (!text && value) || options[0]);
+        const close = () => { setQuery(null); setHighlight(null); };
+        const show = () => { if (!open) setQuery(''); };
+        const choose = name => { onChange(name); close(); };
+        useEffect(() => { if (open) list.current?.scrollIntoView({ block: 'nearest' }); }, [open]);
+        useEffect(() => {
+          if (open && active) list.current?.children[options.indexOf(active)]?.scrollIntoView({ block: 'nearest' });
+        }, [open, active, query]);
+        const onKeyDown = event => {
+          if (event.isComposing || event.nativeEvent?.isComposing) return;
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (!open) return show();
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            if (options.length) setHighlight(options[(options.indexOf(active) + step + options.length) % options.length]);
+          } else if (!open && event.key === 'Enter') {
+            event.preventDefault();
+            show();
+          } else if (open && (event.key === 'Enter' || event.key === 'Escape')) {
+            event.preventDefault();
+            if (event.key === 'Escape') close();
+            else if (active) choose(active);
+          }
+        };
+        return h('div', { className: 'dsh-remote-ops__groupPicker' },
+          h('style', null, style),
+          h('label', { htmlFor: id }, label,
+            h('span', { className: 'ro-group-field', 'data-open': open },
+              h('input', { id, role: 'combobox', autoComplete: 'off', 'aria-autocomplete': 'list', 'aria-expanded': open,
+                'aria-controls': open ? listId : undefined, 'aria-activedescendant': open && active ? listId + '-' + options.indexOf(active) : undefined,
+                value: open ? query : groupLabel(value, names), placeholder: '搜索或输入新分组名称',
+                onFocus: show, onClick: show, onBlur: close, onKeyDown,
+                onChange: e => { setQuery(e.target.value); setHighlight(null); } }))),
+          // DSH focuses the containing pane on pointerdown over non-interactive elements.
+          // Keep DOM focus on the combobox until the option click is delivered.
+          open && h('div', { id: listId, ref: list, role: 'listbox', 'aria-label': label + '选项', className: 'ro-group-list',
+            onPointerDown: e => e.stopPropagation(), onMouseDown: e => e.preventDefault() },
+            options.map((name, index) => {
+              const create = !known.has(name), title = create ? '新建分组“' + name + '”' : groupLabel(name, names);
+              return h('button', { key: name, type: 'button', tabIndex: -1, id: listId + '-' + index, role: 'option', 'aria-label': title, 'aria-selected': name === value,
+                'data-active': name === active, 'data-create': create, onClick: () => choose(name) }, create ? '＋ ' + title : title);
+            }),
+            error && h('div', { role: 'status' }, error)));
+      };
+    }
+
     // Shared, local UI state for SSH and API environment management.
     function createEnvironmentManager(React) {
       const { createElement: h, useEffect, useRef, useState } = React;
@@ -3461,7 +3553,7 @@ window.__ModuleLoader__.load({
           if (filter === 'active' && !isActive?.(env)) continue;
           const name = env.group || 'default';
           if (group && name !== group) continue;
-          const fields = [env.name, name, describe(env)].join(' ').toLowerCase();
+          const fields = [env.name, name, groupLabel(name, groups), describe(env)].join(' ').toLowerCase();
           // "生产 A" must not select 生产 B just because both accounts are admin.
           if (query && !words.every(word => words.length>1 && /^[a-z]$/.test(word)
             ? fields.split(/[^a-z0-9]+/).includes(word) : fields.includes(word))) continue;
@@ -3542,18 +3634,18 @@ window.__ModuleLoader__.load({
             [['all','全部'], ['favorites','收藏'], ['recent','最近'], ['active',kind === 'ssh' ? '已连接' : '已登录']].map(([value,label]) =>
               h('button', { key:value, type:'button', disabled:locked, 'aria-pressed':filter===value, onClick:()=>setFilter(value) }, label)),
             undo.length ? h('button', {type:'button', onClick:()=>{ updateFavorites(favorites.filter(id => !undo.includes(id))); setNotice('已撤销本次收藏'); }}, '撤销收藏') : null),
-          h('div', { className: 'dsh-remote-ops__environmentMobileGroup' }, h('select', { 'aria-label': title + ' 环境分组', value: group, disabled: locked, onChange: e => selectGroup(e.target.value) }, h('option', { value: '' }, '全部分组'), groups.map(name => h('option', { key: name, value: name }, name))), createGroup),
+          h('div', { className: 'dsh-remote-ops__environmentMobileGroup' }, h('select', { 'aria-label': title + ' 环境分组', value: group, disabled: locked, onChange: e => selectGroup(e.target.value) }, h('option', { value: '' }, '全部分组'), groups.map(name => h('option', { key: name, value: name }, groupLabel(name, groups)))), createGroup),
           h('div', { className: 'dsh-remote-ops__environmentColumns' },
-            h('nav', { className: 'dsh-remote-ops__environmentGroups', 'aria-label': title + ' 分组' }, ['', ...groups].map(name => h('button', { type: 'button', key: name, 'aria-label': '筛选分组 ' + (name || '全部分组'), 'aria-pressed': group === name, disabled: locked, onClick: () => selectGroup(name) }, h('span', null, name || '全部分组'), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, environments.filter(env => !name || env.group === name).length))), createGroup),
+            h('nav', { className: 'dsh-remote-ops__environmentGroups', 'aria-label': title + ' 分组' }, ['', ...groups].map(name => h('button', { type: 'button', key: name, 'aria-label': '筛选分组 ' + (groupLabel(name, groups) || '全部分组'), 'aria-pressed': group === name, disabled: locked, onClick: () => selectGroup(name) }, h('span', null, groupLabel(name, groups) || '全部分组'), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, environments.filter(env => !name || env.group === name).length))), createGroup),
             h('div', { className: 'dsh-remote-ops__environmentList' },
-              h('div', { className: 'dsh-remote-ops__environmentListHead' }, h('strong', null, group || '全部环境'), groupEntries.length ? h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', 'aria-label': '分组操作 ' + group, 'aria-expanded': menu?.key === 'group', disabled: locked, onClick: e => showMenu(e, 'group', groupEntries, environments.some(env => env.group === group) ? '分组内仍有环境，仅空分组可删除。' : '') }, '⋯') : null, h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', disabled: locked, onClick: () => { setBatch(!batch); setSelected([]); setNotice(''); dismiss(); } }, batch ? '完成' : '批量管理')),
+              h('div', { className: 'dsh-remote-ops__environmentListHead' }, h('strong', null, groupLabel(group, groups) || '全部环境'), groupEntries.length ? h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', 'aria-label': '分组操作 ' + group, 'aria-expanded': menu?.key === 'group', disabled: locked, onClick: e => showMenu(e, 'group', groupEntries, environments.some(env => env.group === group) ? '分组内仍有环境，仅空分组可删除。' : '') }, '⋯') : null, h('button', { type: 'button', className: 'dsh-remote-ops__environmentQuiet', disabled: locked, onClick: () => { setBatch(!batch); setSelected([]); setNotice(''); dismiss(); } }, batch ? '完成' : '批量管理')),
               batch ? h('div', { className: 'dsh-remote-ops__environmentBatch' }, h('label', null, h('input', { type: 'checkbox', 'aria-label': '选择当前结果', disabled: locked || !visible.length, checked: !!visible.length && visible.every(env => selected.includes(env.id)), onChange: e => setSelected(e.target.checked ? visible.map(env => env.id) : []) }), '已选 ' + selected.length), h('button', { type:'button', disabled:locked || !selected.length, onClick:favoriteBatch }, '收藏所选'), h('button', { type: 'button', className: 'dsh-remote-ops__dangerAction', disabled: locked || !selected.length, onClick: () => void remove(visible.filter(env => selected.includes(env.id))) }, pending ? '删除中…' : `删除所选（${selected.length}）`)) : null,
               shownGroups.map(([name, items], index) => {
                 const expanded = !collapsed.includes(name);
                 const id = groupListId + '-group-' + index;
                 return h('div', { key: name, className: 'dsh-remote-ops__environmentSection' },
-                  h('button', { type: 'button', className: 'dsh-remote-ops__groupToggle', title: name, 'aria-label': '分组 ' + name, 'aria-expanded': expanded, 'aria-controls': id, onClick: () => toggleGroup(name) },
-                    h('span', null, name), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, items.length)),
+                  h('button', { type: 'button', className: 'dsh-remote-ops__groupToggle', title: name, 'aria-label': '分组 ' + groupLabel(name, groups), 'aria-expanded': expanded, 'aria-controls': id, onClick: () => toggleGroup(name) },
+                    h('span', null, groupLabel(name, groups)), h('span', { className: 'dsh-remote-ops__environmentGroupCount', 'aria-hidden': true }, items.length)),
                   h('div', { id, hidden: !expanded }, expanded && (items.length ? items.map(renderRow) : h('div', { className: 'dsh-remote-ops__environmentEmpty' }, '此分组还没有环境'))));
               }),
               !shownGroups.length ? h('div', { className: 'dsh-remote-ops__environmentEmpty' }, filtering ? '没有匹配的环境' : '还没有环境，可点击上方新增。', filtering ? h('button',{type:'button',onClick:()=>{onSearch('');onGroup('');setFilter('all');}},'清除筛选') : null) : null,
@@ -3562,6 +3654,7 @@ window.__ModuleLoader__.load({
       };
     }
 
+    const EnvironmentGroupPicker = createEnvironmentGroupPicker(React);
     const EnvironmentManager = createEnvironmentManager(React);
     // END generated environment client
     // BEGIN generated API client
@@ -3624,7 +3717,7 @@ window.__ModuleLoader__.load({
       return {environment:env.id,path,method:detail.method,headers:'{}',body:'',expectedTarget:apiDraftTarget(env)};
     }
 
-    function createApiPanel(React, request, EnvironmentManager) {
+    function createApiPanel(React, request, EnvironmentManager, EnvironmentGroupPicker) {
       const {createElement:h,useState,useEffect,useCallback,useRef}=React;
       const style=`
         .ro-api__note,.ro-api__compare{border-inline-start:3px solid var(--ro-accent);background:var(--ro-soft);padding:8px 10px;border-radius:5px;display:grid;gap:6px;overflow-wrap:anywhere;font-size:12px}
@@ -3710,7 +3803,7 @@ window.__ModuleLoader__.load({
           const {headersText,advancedText,...base}=form,advanced=JSON.parse(advancedText);
           if(!advanced||typeof advanced!=='object'||Array.isArray(advanced)||Object.keys(advanced).some(k=>!['auth','headerRefs','caPem'].includes(k)))throw Error('高级配置仅支持 auth、headerRefs、caPem 对象字段');
           const environment={...base,...advanced,headers:JSON.parse(headersText),auth:{...base.auth,...advanced.auth}};
-          const result=await post({action:'environment.save',environment,password});if(result&&alive.current){patch({environment:result.id});setForm(null);setPassword('');}
+          const result=await post({action:'environment.save',environment,password});if(result&&alive.current){patch({environment:result.id});if(envGroup)setEnvGroup(environment.group);setForm(null);setPassword('');}
         }catch(err){setError(err.message);}};
         const execute=async kind=>{if(!selected)return;try{
           const args={environment:selected.id,requestId:(kind==='login'?'login-':'request-')+crypto.randomUUID()};
@@ -3724,9 +3817,12 @@ window.__ModuleLoader__.load({
           const link=document.createElement('a');link.href=url;link.download='remote-ops-api-records.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
         }catch(err){setError(err.message);}finally{if(alive.current)setBusy(false);}};
         const badge=(state,label)=>h('span',{className:'ro-api__badge','data-state':state},label??statusLabel(state));
+        const apiGroups=[...new Set(data.environments.map(env=>env.group))].sort();
         const formView=form?h('form',{className:'ro-api__card',onSubmit:save},
           h('header',null,h('strong',null,form.id?'编辑 API 环境':'新建 API 环境')),
-          h('div',{className:'ro-api__form'},field('API 环境名称','name',{required:true}),field('API 分组','group'),field('Base URL','baseUrl',{required:true,placeholder:'https://device.example/api/v1',wide:true}),
+          h('div',{className:'ro-api__form'},field('API 环境名称','name',{required:true}),
+            h(EnvironmentGroupPicker,{kind:'api',groups:apiGroups,value:form.group,onChange:group=>setForm({...form,group})}),
+            field('Base URL','baseUrl',{required:true,placeholder:'https://device.example/api/v1',wide:true}),
             h('label',null,'关联终端环境（可选）',h('select',{'aria-label':'关联终端环境',value:form.sshEnvironmentId,onChange:e=>setForm({...form,sshEnvironmentId:e.target.value,portPathTemplate:''})},h('option',{value:''},'独立 API 环境'),sshEnvironments.map(env=>h('option',{key:env.id,value:env.id},env.name)))),field('超时（毫秒）','timeoutMs',{type:'number',min:100,max:120000}),
             form.sshEnvironmentId?field('端口 GET 草稿路径（可选）','portPathTemplate',{wide:true,placeholder:'/interfaces/{port}'}):null,
             h('label',null,'认证方式',h('select',{'aria-label':'API 认证方式',value:form.auth.mode,onChange:e=>setForm({...form,auth:{...form.auth,mode:e.target.value}})},h('option',{value:'token'},'登录获取 Token'),h('option',{value:'cookie'},'登录获取 Cookie'),h('option',{value:'none'},'无需登录'))),
@@ -3741,7 +3837,7 @@ window.__ModuleLoader__.load({
         const httpBadge=code=>code?h('span',{className:'ro-api__http','data-kind':code>=200&&code<300?'ok':code>=400?'error':'other'},'HTTP '+code):null;
         const notices=h(React.Fragment,null,error?h('div',{className:'ro-api__error',role:'alert'},error,button('刷新',()=>{setError('');void refresh();})):null,loading?h('div',{role:'status'},'正在读取 API 环境…'):null);
         const environments=h('section',{className:'ro-api ro-api--environments','aria-label':'API 环境管理',hidden:!manage,onKeyDown:onEnvironmentKeyDown},manage?notices:null,formView??h(EnvironmentManager,{
-            kind:'api',environments:data.environments,groups:[...new Set(data.environments.map(env=>env.group))].sort(),search:envSearch,onSearch:setEnvSearch,group:envGroup,onGroup:setEnvGroup,busy,hidden:!manage,ask:askPanel,
+            kind:'api',environments:data.environments,groups:apiGroups,search:envSearch,onSearch:setEnvSearch,group:envGroup,onGroup:setEnvGroup,busy,hidden:!manage,ask:askPanel,
             recentId:selected?.id, isActive:env=>data.sessions.some(s=>s.environment===env.id),
             onCreate:()=>edit(),onEdit:edit,onPrimary:env=>{patch({environment:env.id});onUse?.();},primaryLabel:'使用',
             onDelete:async env=>{const value=await request(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'environment.delete',environment:env.id,sessionId})});if(alive.current){await refresh();if(value.result?.deleted&&draft.environment===env.id)patch({environment:''});}return !!value.result?.deleted;},
@@ -3782,7 +3878,7 @@ window.__ModuleLoader__.load({
       };
     }
 
-    const ApiWorkspacePanel = createApiPanel(React, request, EnvironmentManager);
+    const ApiWorkspacePanel = createApiPanel(React, request, EnvironmentManager, EnvironmentGroupPicker);
     // END generated API client
     // BEGIN generated desktop client
     function desktopFrameKey(frame) {
